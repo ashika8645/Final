@@ -7,16 +7,16 @@ public class EnemyCharger : EnemyBase
     public float chargeSpeed = 15f;
     public float chargeDuration = 2f;
     public float warningTime = 1.0f;
-    public float stunTime = 2.0f;
-    public float impactDamage = 20f;
-    public Vector2 impactKnockback = new Vector2(15f, 5f);
+    public float preChargeDelay = 0.5f;
 
-    [Header("Miss/Recover Settings")]
-    public float recoverTime = 1.0f; // Thời gian đứng nghỉ nếu húc trượt (không trúng tường)
+    [Header("Impact & Stun Settings")]
+    public float stunTime = 2.0f;
+    public float recoverTime = 1.0f;
+    public Vector2 impactKnockback = new Vector2(15f, 5f);
 
     [Header("Charger Components")]
     public Transform impactPoint;
-    public float impactRadius = 0.5f;
+    public Vector2 impactBoxSize = new Vector2(1f, 1f);
     public LayerMask obstacleLayer;
 
     private bool isCharging = false;
@@ -32,16 +32,26 @@ public class EnemyCharger : EnemyBase
 
         anim.SetTrigger("Warning");
 
-        if (player.position.x > transform.position.x && !isFacingRight) Flip();
-        else if (player.position.x < transform.position.x && isFacingRight) Flip();
-
         float timer = 0;
         while (timer < warningTime)
         {
+            if (isDead) yield break;
+
             timer += Time.deltaTime;
-            rb.linearVelocity = new Vector2(0, rb.linearVelocity.y); 
+            rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
+
+            if (player != null)
+            {
+                if (player.position.x > transform.position.x && !isFacingRight) Flip();
+                else if (player.position.x < transform.position.x && isFacingRight) Flip();
+            }
             yield return null;
         }
+
+        rb.linearVelocity = Vector2.zero;
+        yield return new WaitForSeconds(preChargeDelay);
+
+        if (isDead) yield break;
 
         isCharging = true;
         anim.SetTrigger("Charge");
@@ -49,11 +59,21 @@ public class EnemyCharger : EnemyBase
         timer = 0;
         while (timer < chargeDuration)
         {
-            timer += Time.deltaTime;
+            if (isDead) yield break;
 
+            timer += Time.deltaTime;
             rb.linearVelocity = new Vector2((isFacingRight ? 1 : -1) * chargeSpeed, rb.linearVelocity.y);
 
-            CheckImpact();
+            if (CheckImpact())
+            {
+                yield break;
+            }
+
+            if (CheckLedge())
+            {
+                StartCoroutine(StunRoutine());
+                yield break;
+            }
 
             if (!isCharging) break;
 
@@ -66,73 +86,107 @@ public class EnemyCharger : EnemyBase
         }
     }
 
-    void CheckImpact()
+    bool CheckImpact()
     {
-        Collider2D[] hits = Physics2D.OverlapCircleAll(impactPoint.position, impactRadius, obstacleLayer);
+        Vector2 direction = isFacingRight ? Vector2.right : Vector2.left;
 
-        foreach (Collider2D hit in hits)
+        RaycastHit2D hitInfo = Physics2D.BoxCast(
+            (Vector2)impactPoint.position,
+            impactBoxSize,
+            0f,
+            direction,
+            0.1f,
+            obstacleLayer
+        );
+
+        if (hitInfo.collider != null && hitInfo.collider.gameObject != gameObject)
         {
-            if (hit.gameObject == gameObject) continue;
+            bool hitSomething = false;
 
-            if (hit.CompareTag("Player"))
+            if (hitInfo.collider.CompareTag("Player"))
             {
-                PlayerHealth pHealth = hit.GetComponent<PlayerHealth>();
+                PlayerHealth pHealth = hitInfo.collider.GetComponent<PlayerHealth>();
                 if (pHealth != null)
                 {
-                    pHealth.TakeDamage(impactDamage, transform.position);
+                    pHealth.TakeDamage(damage, transform.position);
                 }
-                StartCoroutine(RecoverRoutine());
-                return;
+                hitSomething = true;
+            }
+            else if (((1 << hitInfo.collider.gameObject.layer) & groundLayer) != 0)
+            {
+                hitSomething = true;
             }
 
-            if (((1 << hit.gameObject.layer) & groundLayer) != 0)
+            if (hitSomething)
             {
                 StartCoroutine(StunRoutine());
-                return;
+                return true;
             }
+        }
+        return false;
+    }
+
+    bool CheckLedge()
+    {
+        if (groundCheck == null) return false;
+        RaycastHit2D hit = Physics2D.Raycast(groundCheck.position, Vector2.down, checkDistance, groundLayer);
+        return hit.collider == null;
+    }
+
+    IEnumerator StunRoutine()
+    {
+        isCharging = false;
+        rb.linearVelocity = Vector2.zero;
+        anim.SetTrigger("Stun");
+
+        yield return new WaitForSeconds(stunTime);
+
+        if (!isDead)
+        {
+            StartCoroutine(RecoverRoutine());
         }
     }
 
     IEnumerator RecoverRoutine()
     {
         isCharging = false;
-        anim.SetTrigger("Recover"); 
-
-        float timer = 0;
-        while (timer < recoverTime)
-        {
-            timer += Time.deltaTime;
-            rb.linearVelocity = new Vector2(0, rb.linearVelocity.y); 
-            yield return null;
-        }
-
-        ResetBusy();
-    }
-
-    IEnumerator StunRoutine()
-    {
-        isCharging = false;
-        anim.SetTrigger("Stun");
-        Debug.Log("Charger Stunned!");
-
-        float timer = 0;
-        while (timer < stunTime)
-        {
-            timer += Time.deltaTime;
-            rb.linearVelocity = new Vector2(0, rb.linearVelocity.y); 
-            yield return null;
-        }
-
+        rb.linearVelocity = Vector2.zero;
         anim.SetTrigger("Recover");
-        ResetBusy();
+
+        yield return new WaitForSeconds(recoverTime);
+
+        if (!isDead)
+        {
+            ResetBusy();
+        }
     }
 
     void ResetBusy()
     {
         isBusy = false;
         isCharging = false;
-        lastAttackTime = Time.time; 
+        lastAttackTime = Time.time;
         SwitchState(EnemyState.Chase);
+    }
+
+    protected override void Die()
+    {
+        StopAllCoroutines();
+
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+
+        if (anim != null)
+        {
+            anim.ResetTrigger("Charge");
+            anim.ResetTrigger("Warning");
+            anim.ResetTrigger("Stun");
+            anim.ResetTrigger("Recover");
+        }
+
+        base.Die();
     }
 
     protected override void OnDrawGizmosSelected()
@@ -141,7 +195,12 @@ public class EnemyCharger : EnemyBase
         if (impactPoint != null)
         {
             Gizmos.color = Color.magenta;
-            Gizmos.DrawWireSphere(impactPoint.position, impactRadius);
+            Gizmos.DrawWireCube(impactPoint.position, impactBoxSize);
+        }
+        if (groundCheck != null)
+        {
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawLine(groundCheck.position, groundCheck.position + Vector3.down * checkDistance);
         }
     }
 }

@@ -1,0 +1,728 @@
+fileFormatVersion: 2
+guid: 808a04d1a92b34e4583c3e07239fc825
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6966516423520107097
+    second: Explosion03_spritesheet_0
+  - first:
+      213: 788072942815027762
+    second: Explosion03_spritesheet_1
+  - first:
+      213: -5146345073614900488
+    second: Explosion03_spritesheet_2
+  - first:
+      213: -5838738522661349833
+    second: Explosion03_spritesheet_3
+  - first:
+      213: -68519899495086975
+    second: Explosion03_spritesheet_4
+  - first:
+      213: -3522608953880754003
+    second: Explosion03_spritesheet_5
+  - first:
+      213: 6306193965826542146
+    second: Explosion03_spritesheet_6
+  - first:
+      213: -4532519336862581767
+    second: Explosion03_spritesheet_7
+  - first:
+      213: 718061810748197164
+    second: Explosion03_spritesheet_8
+  - first:
+      213: 908287256832664682
+    second: Explosion03_spritesheet_9
+  - first:
+      213: 5353262696944659737
+    second: Explosion03_spritesheet_10
+  - first:
+      213: -3554335175464508703
+    second: Explosion03_spritesheet_11
+  - first:
+      213: -6154523130527461835
+    second: Explosion03_spritesheet_12
+  - first:
+      213: 8994875800553716176
+    second: Explosion03_spritesheet_13
+  - first:
+      213: 7171811772970320921
+    second: Explosion03_spritesheet_14
+  - first:
+      213: 437175177095555548
+    second: Explosion03_spritesheet_15
+  - first:
+      213: -2864095008954040356
+    second: Explosion03_spritesheet_16
+  - first:
+      213: 7069957499648119910
+    second: Explosion03_spritesheet_17
+  - first:
+      213: 1561377675254478811
+    second: Explosion03_spritesheet_18
+  - first:
+      213: 7090806250791581609
+    second: Explosion03_spritesheet_19
+  - first:
+      213: -5072986603057165821
+    second: Explosion03_spritesheet_20
+  - first:
+      213: -503329878031363922
+    second: Explosion03_spritesheet_21
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_0
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 10
+        width: 29
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7a5c8261936f15f90800000000000000
+      internalID: -6966516423520107097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_1
+      rect:
+        serializedVersion: 2
+        x: 146
+        y: 15
+        width: 22
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 23226958a2ccfea00800000000000000
+      internalID: 788072942815027762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_2
+      rect:
+        serializedVersion: 2
+        x: 161
+        y: 34
+        width: 6
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f23a9b0c628498b0800000000000000
+      internalID: -5146345073614900488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_3
+      rect:
+        serializedVersion: 2
+        x: 206
+        y: 7
+        width: 31
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7369164af32a8fea0800000000000000
+      internalID: -5838738522661349833
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_4
+      rect:
+        serializedVersion: 2
+        x: 266
+        y: 8
+        width: 32
+        height: 35
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 184cc82b3819c0ff0800000000000000
+      internalID: -68519899495086975
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_5
+      rect:
+        serializedVersion: 2
+        x: 331
+        y: 8
+        width: 19
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da8c35de1dd2d1fc0800000000000000
+      internalID: -3522608953880754003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_6
+      rect:
+        serializedVersion: 2
+        x: 347
+        y: 34
+        width: 15
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 24a8dc1100a148750800000000000000
+      internalID: 6306193965826542146
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_7
+      rect:
+        serializedVersion: 2
+        x: 406
+        y: 34
+        width: 19
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fb77bc6da14911c0800000000000000
+      internalID: -4532519336862581767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_8
+      rect:
+        serializedVersion: 2
+        x: 443
+        y: 16
+        width: 31
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c298b64996117f900800000000000000
+      internalID: 718061810748197164
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_9
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 13
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a646681a272ea9c00800000000000000
+      internalID: 908287256832664682
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_10
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 11
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 91d6cb06f0c9a4a40800000000000000
+      internalID: 5353262696944659737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_11
+      rect:
+        serializedVersion: 2
+        x: 152
+        y: 9
+        width: 29
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e223c55df67caec0800000000000000
+      internalID: -3554335175464508703
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_12
+      rect:
+        serializedVersion: 2
+        x: 202
+        y: 10
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53e4cf222ddb69aa0800000000000000
+      internalID: -6154523130527461835
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_13
+      rect:
+        serializedVersion: 2
+        x: 238
+        y: 10
+        width: 9
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d9f2ca32e734dc70800000000000000
+      internalID: 8994875800553716176
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_14
+      rect:
+        serializedVersion: 2
+        x: 288
+        y: 16
+        width: 27
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9144cd34fc4678360800000000000000
+      internalID: 7171811772970320921
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_15
+      rect:
+        serializedVersion: 2
+        x: 352
+        y: 19
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd9266fd188211600800000000000000
+      internalID: 437175177095555548
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_16
+      rect:
+        serializedVersion: 2
+        x: 360
+        y: 15
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cdf335493c0b048d0800000000000000
+      internalID: -2864095008954040356
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_17
+      rect:
+        serializedVersion: 2
+        x: 376
+        y: 15
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 66492af33e88d1260800000000000000
+      internalID: 7069957499648119910
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_18
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 15
+        width: 17
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd7b4cd19b02ba510800000000000000
+      internalID: 1561377675254478811
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_19
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 18
+        width: 19
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a73d8567ba976260800000000000000
+      internalID: 7090806250791581609
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_20
+      rect:
+        serializedVersion: 2
+        x: 482
+        y: 15
+        width: 19
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30a4676ff812999b0800000000000000
+      internalID: -5072986603057165821
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Explosion03_spritesheet_21
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 15
+        width: 169
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ea099178420d309f0800000000000000
+      internalID: -503329878031363922
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Explosion03_spritesheet_0: -6966516423520107097
+      Explosion03_spritesheet_1: 788072942815027762
+      Explosion03_spritesheet_10: 5353262696944659737
+      Explosion03_spritesheet_11: -3554335175464508703
+      Explosion03_spritesheet_12: -6154523130527461835
+      Explosion03_spritesheet_13: 8994875800553716176
+      Explosion03_spritesheet_14: 7171811772970320921
+      Explosion03_spritesheet_15: 437175177095555548
+      Explosion03_spritesheet_16: -2864095008954040356
+      Explosion03_spritesheet_17: 7069957499648119910
+      Explosion03_spritesheet_18: 1561377675254478811
+      Explosion03_spritesheet_19: 7090806250791581609
+      Explosion03_spritesheet_2: -5146345073614900488
+      Explosion03_spritesheet_20: -5072986603057165821
+      Explosion03_spritesheet_21: -503329878031363922
+      Explosion03_spritesheet_3: -5838738522661349833
+      Explosion03_spritesheet_4: -68519899495086975
+      Explosion03_spritesheet_5: -3522608953880754003
+      Explosion03_spritesheet_6: 6306193965826542146
+      Explosion03_spritesheet_7: -4532519336862581767
+      Explosion03_spritesheet_8: 718061810748197164
+      Explosion03_spritesheet_9: 908287256832664682
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

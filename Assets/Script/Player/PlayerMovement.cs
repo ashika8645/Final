@@ -7,6 +7,11 @@ public class PlayerMovement : MonoBehaviour
     public float runSpeed = 7f;
     public float jumpForce = 7f;
 
+    [Header("Sound Settings")]
+    public float footstepRate = 0.5f;
+    public float runStepRate = 0.3f;
+    private float nextFootstepTime;
+
     [Header("Double Jump Settings")]
     public int extraJumpsValue = 1;
     private int extraJumps;
@@ -33,8 +38,8 @@ public class PlayerMovement : MonoBehaviour
 
     void Start()
     {
-        rb = GetComponent<Rigidbody2D>();
-        col = GetComponent<Collider2D>();
+        TryGetComponent(out rb);
+        TryGetComponent(out col);
         extraJumps = extraJumpsValue;
 
         // Tự động khử ma sát để không bị dính tường
@@ -46,6 +51,8 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0) return;
+
         // Nếu đang bị đẩy lùi (Knockback) thì không nhận Input
         if (!canMove) return;
 
@@ -53,6 +60,7 @@ public class PlayerMovement : MonoBehaviour
 
         float moveDirectionDot = Vector2.Dot(transform.right, new Vector2(moveInput, 0));
         bool isMovingBackwards = moveDirectionDot < 0;
+        bool wasRunning = isRunning; // Check previous state
 
         if (Input.GetKey(KeyCode.LeftShift) && !isMovingBackwards && moveInput != 0)
         {
@@ -61,6 +69,32 @@ public class PlayerMovement : MonoBehaviour
         else
         {
             isRunning = false;
+        }
+
+        // Transition Logic: Reset timer if speeding up to avoid lag
+        if (isRunning && !wasRunning)
+        {
+             if (Time.time < nextFootstepTime)
+             {
+                 nextFootstepTime = Time.time + runStepRate * 0.5f;
+             }
+        }
+
+        if (isGrounded && moveInput != 0)
+        {
+            if (Time.time >= nextFootstepTime)
+            {
+                if (isRunning)
+                {
+                    SoundManager.PlaySoundRandom(SoundType.Walk, 0.9f, 1.1f);
+                    nextFootstepTime = Time.time + runStepRate;
+                }
+                else
+                {
+                    SoundManager.PlaySoundRandom(SoundType.Walk, 0.8f, 1.2f);
+                    nextFootstepTime = Time.time + footstepRate;
+                }
+            }
         }
 
         if (isGrounded)

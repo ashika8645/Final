@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 2597176639297198676}
   - component: {fileID: 1170567809139922808}
   - component: {fileID: 2643092997180163795}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: Blast
   m_TagString: Bullet
   m_Icon: {fileID: 0}
@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
-  m_Sprite: {fileID: 4113829005332862926, guid: 88c2201aa22fe3542b43b85c007391a2, type: 3}
+  m_Sprite: {fileID: -5099292496197868168, guid: 7c1e5d54f6ccf964381dc8f80b95e64c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -133,19 +133,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BulletBehavior
   type: 2
-  damage: 10
+  targetTag: Enemy
+  damage: 100
   lifeTime: 3
   chaseSpeed: 15
   rotateSpeed: 200
   detectRadius: 10
-  enemyLayer:
+  chaseRange: 5
+  targetLayer:
     serializedVersion: 2
-    m_Bits: 128
+    m_Bits: 192
   blastRadius: 3
-  explosionEffect: {fileID: 0}
+  explosionEffect: {fileID: 685643062284233910, guid: ed4b5ce5e554a624485cdaae51daa7a6, type: 3}
   groundLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 64
 --- !u!58 &2643092997180163795
 CircleCollider2D:
   m_ObjectHideFlags: 0

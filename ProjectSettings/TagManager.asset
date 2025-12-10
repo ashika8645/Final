@@ -18,7 +18,7 @@ TagManager:
   - Enemy
   - Player
   - EnemyBullet
-  - 
+  - Bullet
   - 
   - 
   - 
@@ -46,6 +46,9 @@ TagManager:
     locked: 0
   - name: Character
     uniqueID: 3335154655
+    locked: 0
+  - name: Effect
+    uniqueID: 2963721125
     locked: 0
   m_RenderingLayers:
   - Default

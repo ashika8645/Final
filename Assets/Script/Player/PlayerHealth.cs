@@ -14,19 +14,28 @@ public class PlayerHealth : MonoBehaviour
     [Header("Components")]
     public Animator anim;
 
+    public event System.Action<float, float> OnHealthChanged;
+
     private Rigidbody2D rb;
     private PlayerMovement movementScript;
+    private WeaponSwitcher weaponSwitcher;
 
     void Start()
     {
         currentHealth = maxHealth;
         rb = GetComponent<Rigidbody2D>();
         movementScript = GetComponent<PlayerMovement>();
+        weaponSwitcher = GetComponent<WeaponSwitcher>();
+        
+        // Notify UI immediately
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
     public void TakeDamage(float damage, Vector2 hitPosition)
     {
         currentHealth -= damage;
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
         //if (anim != null) anim.SetTrigger("Hit");
 
         if (currentHealth <= 0)
@@ -64,7 +73,20 @@ public class PlayerHealth : MonoBehaviour
     {
         if (anim != null) anim.SetTrigger("Die");
         if (movementScript != null) movementScript.enabled = false;
+        
+        if (weaponSwitcher != null)
+        {
+            if (weaponSwitcher.weapon1 != null) weaponSwitcher.weapon1.SetActive(false);
+            if (weaponSwitcher.weapon2 != null) weaponSwitcher.weapon2.SetActive(false);
+            weaponSwitcher.enabled = false; // Disable the switcher itself
+        }
+
         rb.linearVelocity = Vector2.zero;
+        
+        // Reset Tag and Layer
+        gameObject.tag = "Untagged";
+        gameObject.layer = LayerMask.NameToLayer("Default");
+        
         // Add Game Over logic here
     }
 }

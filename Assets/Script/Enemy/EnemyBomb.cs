@@ -10,17 +10,29 @@ public class EnemyBomb : MonoBehaviour
     public LayerMask targetLayer;
 
     private bool hasExploded = false;
+    private int bounceCount = 0;
 
     void Start()
     {
-        Destroy(gameObject, timeToExplode);
+        Invoke(nameof(Explode), timeToExplode);
     }
 
     void OnCollisionEnter2D(Collision2D collision)
     {
-        if (!collision.gameObject.CompareTag("Enemy") && !hasExploded)
+        if (hasExploded) return;
+
+        // Ưu tiên nổ ngay nếu chạm Player
+        if (collision.gameObject.CompareTag("Player") || collision.gameObject.GetComponent<PlayerHealth>() != null)
         {
             Explode();
+            return;
+        }
+        
+        // Logic nảy
+        bounceCount++;
+        if (bounceCount >= 2)
+        {
+            Explode(); // Nổ ở lần chạm thứ 2
         }
     }
 

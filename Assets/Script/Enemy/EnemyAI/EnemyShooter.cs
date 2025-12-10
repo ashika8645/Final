@@ -21,19 +21,33 @@ public class EnemyShooter : EnemyBase
     {
         if (bulletPrefab != null && firePoint != null)
         {
+            SoundManager.PlaySoundRandom(SoundType.Shoot, 0.9f, 1.1f); 
             GameObject bullet = Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
 
-            BulletBehavior bb = bullet.GetComponent<BulletBehavior>();
-            if (bb != null)
+            if (bullet.TryGetComponent(out BulletBehavior bb))
             {
                 bb.targetTag = "Player";
                 bb.targetLayer = LayerMask.GetMask("Player");
+                bb.damage = damage;
             }
 
-            Rigidbody2D rbBullet = bullet.GetComponent<Rigidbody2D>();
-            if (rbBullet != null)
+            if (bullet.TryGetComponent(out Rigidbody2D rbBullet))
             {
-                Vector2 dir = isFacingRight ? Vector2.right : Vector2.left;
+                // Tính hướng bắn dựa trên vị trí Player actual
+                Vector2 dir;
+                if (player != null)
+                {
+                    dir = (player.position - firePoint.position).normalized;
+                }
+                else
+                {
+                    dir = isFacingRight ? Vector2.right : Vector2.left;
+                }
+
+                // Xoay viên đạn theo hướng bắn
+                float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
+                bullet.transform.rotation = Quaternion.Euler(0, 0, angle);
+
                 rbBullet.linearVelocity = dir * bulletSpeed;
             }
         }

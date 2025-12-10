@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 5408567817187832560}
   - component: {fileID: 1922836953198247215}
   - component: {fileID: 5143855428928835564}
-  m_Layer: 0
+  m_Layer: 10
   m_Name: Chase
   m_TagString: Bullet
   m_Icon: {fileID: 0}
@@ -169,16 +169,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BulletBehavior
   type: 1
-  damage: 10
+  targetTag: Enemy
+  damage: 100
   lifeTime: 3
   chaseSpeed: 15
-  rotateSpeed: 180
+  rotateSpeed: 360
   detectRadius: 120
-  enemyLayer:
+  chaseRange: 5
+  targetLayer:
     serializedVersion: 2
     m_Bits: 128
   blastRadius: 3
-  explosionEffect: {fileID: 0}
+  explosionEffect: {fileID: 685643062284233910, guid: ed4b5ce5e554a624485cdaae51daa7a6, type: 3}
   groundLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 64

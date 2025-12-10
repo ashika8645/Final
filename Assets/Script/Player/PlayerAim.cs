@@ -20,40 +20,28 @@ public class PlayerAim : MonoBehaviour
 
     void Update()
     {
+        if (Time.timeScale == 0) return;
+
         Vector3 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         mousePos.z = 0;
 
         if (playerRoot != null)
         {
-            if (mousePos.x < playerRoot.position.x)
+            float targetAngle = 0f;
+            bool isLeft = mousePos.x < playerRoot.position.x;
+
+            if (isLeft)
             {
-
-
-                playerRoot.rotation = Quaternion.Euler(0, 180, 0);
-
-                if (handGunPivot != null)
-                {
-                    RotateAndFlipPivot(handGunPivot, mousePos, handGunInitScale, true);
-                }
-                if (mainGunPivot != null)
-                {
-                    RotateAndFlipPivot(mainGunPivot, mousePos, mainGunInitScale, true);
-                }
+                targetAngle = 180f;
             }
-            else
-            {
-                playerRoot.rotation = Quaternion.Euler(0, 0, 0);
 
-                if (handGunPivot != null)
-                {
-                    RotateAndFlipPivot(handGunPivot, mousePos, handGunInitScale, false);
-                }
+            playerRoot.rotation = Quaternion.Euler(0, targetAngle, 0);
 
-                if (mainGunPivot != null)
-                {
-                    RotateAndFlipPivot(mainGunPivot, mousePos, mainGunInitScale, false);
-                }
-            }
+            if (handGunPivot != null)
+                RotateAndFlipPivot(handGunPivot, mousePos, handGunInitScale, isLeft);
+            
+            if (mainGunPivot != null)
+                RotateAndFlipPivot(mainGunPivot, mousePos, mainGunInitScale, isLeft);
         }
     }
 

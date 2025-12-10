@@ -3,7 +3,7 @@
 public class EnemyMelee : EnemyBase
 {
     [Header("Melee Settings")]
-    public float damage = 10f;
+    // damage inherited from Base
     public Transform attackPoint;
     public float attackRadius = 0.5f;
     public LayerMask playerLayer;
@@ -14,11 +14,9 @@ public class EnemyMelee : EnemyBase
 
         Collider2D hitPlayer = Physics2D.OverlapCircle(attackPoint.position, attackRadius, playerLayer);
 
-        if (hitPlayer != null)
+        if (hitPlayer != null && hitPlayer.TryGetComponent(out PlayerHealth pHealth))
         {
-            PlayerHealth pHealth = hitPlayer.GetComponent<PlayerHealth>();
-            if (pHealth != null)
-                pHealth.TakeDamage(damage, transform.position);
+            pHealth.TakeDamage(damage, transform.position);
         }
     }
 

@@ -22,15 +22,40 @@ public class DroneBomber : EnemyDroneBase
 
         GameObject bomb = Instantiate(bombPrefab, dropPoint.position, Quaternion.identity);
 
-        float directionX = isFacingRight ? 1 : -1;
+        EnemyBomb bombScript = bomb.GetComponent<EnemyBomb>();
+        if (bombScript != null)
+        {
+             bombScript.damage = damage;
+        }
 
         Rigidbody2D rbBomb = bomb.GetComponent<Rigidbody2D>();
-        if (rbBomb != null)
+        if (rbBomb != null && player != null)
         {
-            Vector2 force = new Vector2(directionX * throwForceHorizontal, throwForceVertical);
-            rbBomb.AddForce(force, ForceMode2D.Impulse);
-            rbBomb.AddTorque(directionX * -5f, ForceMode2D.Impulse);
+            Vector2 origin = dropPoint.position;
+            Vector2 target = player.position;
+            
+            // Tính toán vận tốc ném để trúng Player
+            // Tăng thời gian bay để tạo đường cong (Lob) thay vì bắn thẳng (Launch)
+            float distance = Vector2.Distance(origin, target);
+            // distance / 4f -> Vận tốc ngang khoảng 4 đơn vị/giây (Chậm hơn, vòng cung cao hơn)
+            float timeToTarget = Mathf.Max(1.2f, distance / 4f); 
+
+            Vector2 velocity = CalculateVelocity(origin, target, timeToTarget, rbBomb.gravityScale);
+            
+            rbBomb.linearVelocity = velocity;
+            rbBomb.AddTorque(Random.Range(-0.5f, 0.5f), ForceMode2D.Impulse); // Xoay rất nhẹ
         }
+    }
+
+    Vector2 CalculateVelocity(Vector2 origin, Vector2 target, float time, float gravityScale)
+    {
+        // Công thức ném xiên: d = v*t + 0.5*a*t^2
+        // => v = (d - 0.5*a*t^2) / t
+        Vector2 distance = target - origin;
+        Vector2 gravity = Physics2D.gravity * gravityScale;
+
+        Vector2 velocity = (distance - 0.5f * gravity * time * time) / time;
+        return velocity;
     }
 
     protected override void OnDrawGizmosSelected()

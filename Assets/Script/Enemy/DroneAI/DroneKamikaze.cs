@@ -5,7 +5,6 @@ public class DroneKamikaze : EnemyDroneBase
 {
     [Header("Kamikaze Settings")]
     public float dashSpeed = 12f;
-    public float explosionDamage = 30f;
     public float explosionRadius = 2f;
     public GameObject explosionEffect;
 
@@ -61,7 +60,7 @@ public class DroneKamikaze : EnemyDroneBase
         {
             if (hit.CompareTag("Player"))
             {
-                hit.GetComponent<PlayerHealth>()?.TakeDamage(explosionDamage, transform.position);
+                hit.GetComponent<PlayerHealth>()?.TakeDamage(damage, transform.position);
             }
         }
         Destroy(gameObject);

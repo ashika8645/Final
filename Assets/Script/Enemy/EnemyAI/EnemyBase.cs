@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+﻿                                                    using UnityEngine;
 
 public enum EnemyState { Patrol, Chase, Attack }
 
@@ -6,6 +6,8 @@ public class EnemyBase : MonoBehaviour
 {
     [Header("Base Stats")]
     public float maxHealth = 100f;
+    public float armor = 0f; // New Armor Stat
+    public float damage = 10f;
     public float moveSpeed = 3f;
     public float chaseSpeed = 5f;
 
@@ -36,13 +38,21 @@ public class EnemyBase : MonoBehaviour
     protected EnemyState currentState;
     protected bool isDead = false;
     protected bool isBusy = false;
+
+    // Cached values for optimization
+    protected float sqrDetectionRange;
+    protected float sqrAttackRange;
+
     protected virtual void Start()
     {
-        rb = GetComponent<Rigidbody2D>();
+        TryGetComponent(out rb);
         currentHealth = maxHealth;
         currentState = EnemyState.Patrol;
         patrolTimer = 0;
         lastAttackTime = -Mathf.Max(attackCooldown, postAttackDelay);
+
+        sqrDetectionRange = detectionRange * detectionRange;
+        sqrAttackRange = attackRange * attackRange;
 
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
@@ -57,10 +67,10 @@ public class EnemyBase : MonoBehaviour
 
         if (isBusy) return;
 
-        float distToPlayer = 9999f;
+        float sqrDistToPlayer = 9999f;
         if (player != null)
         {
-            distToPlayer = Vector2.Distance(transform.position, player.position);
+            sqrDistToPlayer = (player.position - transform.position).sqrMagnitude;
         }
 
         switch (currentState)
@@ -68,7 +78,7 @@ public class EnemyBase : MonoBehaviour
             case EnemyState.Patrol:
                 PatrolLogic();
                 // Chỉ chuyển sang Chase nếu Player tồn tại
-                if (player != null && distToPlayer < detectionRange)
+                if (player != null && sqrDistToPlayer < sqrDetectionRange)
                 {
                     patrolTimer = 0;
                     SwitchState(EnemyState.Chase);
@@ -82,8 +92,8 @@ public class EnemyBase : MonoBehaviour
                     break;
                 }
                 ChaseLogic();
-                if (distToPlayer > detectionRange * 1.5f) SwitchState(EnemyState.Patrol);
-                if (distToPlayer <= attackRange) SwitchState(EnemyState.Attack);
+                if (sqrDistToPlayer > sqrDetectionRange * 2.25f) SwitchState(EnemyState.Patrol); // 1.5 * 1.5 = 2.25
+                if (sqrDistToPlayer <= sqrAttackRange) SwitchState(EnemyState.Attack);
                 break;
 
             case EnemyState.Attack:
@@ -92,8 +102,8 @@ public class EnemyBase : MonoBehaviour
                     SwitchState(EnemyState.Patrol);
                     break;
                 }
-                AttackLogic(distToPlayer);
-                if (distToPlayer > attackRange)
+                AttackLogic(sqrDistToPlayer);
+                if (sqrDistToPlayer > sqrAttackRange)
                 {
                     if (Time.time >= lastAttackTime + postAttackDelay)
                         SwitchState(EnemyState.Chase);
@@ -135,10 +145,10 @@ public class EnemyBase : MonoBehaviour
         rb.linearVelocity = new Vector2((isFacingRight ? 1 : -1) * chaseSpeed, rb.linearVelocity.y);
     }
 
-    protected virtual void AttackLogic(float distanceToTarget)
+    protected virtual void AttackLogic(float sqrDistanceToTarget)
     {
         rb.linearVelocity = Vector2.zero;
-        if (Time.time >= lastAttackTime + attackCooldown && distanceToTarget <= attackRange)
+        if (Time.time >= lastAttackTime + attackCooldown && sqrDistanceToTarget <= sqrAttackRange)
         {
             lastAttackTime = Time.time;
             PerformAttack();
@@ -157,8 +167,13 @@ public class EnemyBase : MonoBehaviour
     public void TakeDamage(float damage)
     {
         if (isDead) return;
-        currentHealth -= damage;
-        anim.SetTrigger("Hit");
+        
+        float reductionPercent = Mathf.Clamp(armor, 0f, 100f) / 100f;
+        float finalDamage = damage * (1f - reductionPercent);
+        
+        if (armor < 100f) finalDamage = Mathf.Max(1f, finalDamage);
+        
+        currentHealth -= finalDamage;
         if (currentHealth <= 0) Die();
     }
 
@@ -167,8 +182,24 @@ public class EnemyBase : MonoBehaviour
         isDead = true;
         anim.SetTrigger("Die");
         rb.linearVelocity = Vector2.zero;
-        rb.bodyType = RigidbodyType2D.Kinematic;
-        GetComponent<Collider2D>().enabled = false;
+        rb.bodyType = RigidbodyType2D.Dynamic; // Ensure gravity affects the corpse
+
+        Collider2D myCol = GetComponent<Collider2D>();
+        if (myCol != null)
+        {
+            myCol.enabled = true; // Keep collider enabled for ground collision
+            
+            // Ignore collision with Player so they can walk through
+            if (player != null)
+            {
+                Collider2D playerCol = player.GetComponent<Collider2D>();
+                if (playerCol != null)
+                {
+                    Physics2D.IgnoreCollision(myCol, playerCol);
+                }
+            }
+        }
+
         this.enabled = false;
         Destroy(gameObject, 5f);
     }
