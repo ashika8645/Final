@@ -5,7 +5,6 @@ public enum FireType { Single, Burst, Auto, Shotgun }
 
 public class GunController : MonoBehaviour
 {
-    // ... (Giữ nguyên các Header Stats, Accuracy, Burst, Shotgun, Ammo) ...
     [Header("Gun Stats")]
     public FireType fireType;
     public float fireRate = 0.5f;
@@ -32,7 +31,7 @@ public class GunController : MonoBehaviour
     public GameObject muzzleFlashPrefab;
     
     [Header("UI Settings")]
-    public Sprite weaponIcon; // Hãy gán thủ công trong Inspector để chắc chắn
+    public Sprite weaponIcon; 
 
     [Header("Bullet Types")]
     public GameObject[] bulletPrefabs;
@@ -48,13 +47,14 @@ public class GunController : MonoBehaviour
     private bool isReloading = false;
     private bool isShooting = false;
 
-    // Getter an toàn cho WeaponSwitcher dùng
+    // Get current ammo count safely
     public float GetCurrentAmmo()
     {
         EnsureInitialized();
         return (float)currentAmmo;
     }
 
+    // Initialize weapon state/components
     public void Initialize()
     {
         EnsureInitialized();
@@ -77,6 +77,7 @@ public class GunController : MonoBehaviour
         }
     }
 
+    // Ensure ammo is set correctly
     private void EnsureInitialized()
     {
         if (currentAmmo == -1)
@@ -85,11 +86,11 @@ public class GunController : MonoBehaviour
         }
     }
 
+    // Update UI with current ammo
     public void TriggerAmmoEvent(float ammoOverride = -1)
     {
          EnsureInitialized();
          
-         // Chỉ gọi UI update nếu slotIndex hợp lệ
          if (UIManager.Instance != null && slotIndex != -1)
          {
              float displayAmmo = (ammoOverride >= 0) ? ammoOverride : (float)currentAmmo;
@@ -97,23 +98,24 @@ public class GunController : MonoBehaviour
          }
     }
 
+    // Initialize weapon
     void Awake()
     {
         Initialize();
     }
 
+    // Reset state and update UI when enabled
     void OnEnable()
     {
         isReloading = false;
         isShooting = false;
-        // Quan trọng: Gọi update UI ngay khi bật súng
         TriggerAmmoEvent();
     }
-
-    // ... (Giữ nguyên Start, Update, HandleInput, Shoot, CreateBullet, ShootBurst) ...
     
+    // Initialize UI on start
     void Start() { TriggerAmmoEvent(); }
 
+    // Handle shooting and reloading input
     void Update()
     {
         if (Time.timeScale == 0) return;
@@ -137,6 +139,7 @@ public class GunController : MonoBehaviour
         HandleInput();
     }
 
+    // Process fire input based on fire type
     void HandleInput()
     {
         if (fireType == FireType.Auto) isShooting = Input.GetMouseButton(0);
@@ -150,6 +153,7 @@ public class GunController : MonoBehaviour
         }
     }
 
+    // Execute shooting logic
     void Shoot()
     {
         if (currentAmmo <= 0) return;
@@ -157,12 +161,11 @@ public class GunController : MonoBehaviour
         SoundManager.PlaySoundRandom(SoundType.Shoot, 0.9f, 1.1f); 
 
         currentAmmo--;
-        TriggerAmmoEvent(); // Cập nhật Slider
+        TriggerAmmoEvent(); 
 
         if (muzzleFlashPrefab != null)
             Instantiate(muzzleFlashPrefab, firePoint.position, firePoint.rotation, firePoint);
 
-        // ... (Logic bắn đạn giữ nguyên) ...
         bool isZooming = Input.GetMouseButton(1);
         float spreadMultiplier = isZooming ? zoomSpreadMultiplier : 1f;
 
@@ -189,6 +192,7 @@ public class GunController : MonoBehaviour
         }
     }
 
+    // Instantiate and launch a bullet
     void CreateBullet(Quaternion rotation)
     {
         if (bulletPrefabs.Length == 0) return;
@@ -200,6 +204,7 @@ public class GunController : MonoBehaviour
         }
     }
 
+    // Coroutine for burst fire mode
     IEnumerator ShootBurst()
     {
         nextFireTime = Time.time + fireRate + (burstCount * burstDelay);
@@ -214,6 +219,7 @@ public class GunController : MonoBehaviour
         }
     }
 
+    // Coroutine for reloading weapon
     IEnumerator Reload()
     {
         isReloading = true;
@@ -225,7 +231,6 @@ public class GunController : MonoBehaviour
             timer += Time.deltaTime;
             float progress = Mathf.Clamp01(timer / reloadTime);
             
-            // Hiệu ứng slider chạy lên
             float animatedAmmo = Mathf.Lerp(0, magazineSize, progress);
             TriggerAmmoEvent(animatedAmmo);
 
@@ -233,10 +238,11 @@ public class GunController : MonoBehaviour
         }
         
         currentAmmo = magazineSize;
-        TriggerAmmoEvent(); // Đảm bảo slider đầy 100%
+        TriggerAmmoEvent(); 
         isReloading = false;
     }
 
+    // Cycle through available bullet types
     void SwitchBulletType()
     {
         if (bulletPrefabs.Length == 0) return;

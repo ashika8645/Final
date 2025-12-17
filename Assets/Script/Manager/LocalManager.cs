@@ -6,6 +6,7 @@ public class LocalManager : MonoBehaviour
 
     private bool isPaused = false;
 
+    // Initialize singleton instance
     void Awake()
     {
         if (Instance == null)
@@ -18,6 +19,7 @@ public class LocalManager : MonoBehaviour
         }
     }
 
+    // Check for pause input
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape))
@@ -26,6 +28,7 @@ public class LocalManager : MonoBehaviour
         }
     }
 
+    // Toggle game pause state and UI
     public void TogglePause()
     {
         isPaused = !isPaused;

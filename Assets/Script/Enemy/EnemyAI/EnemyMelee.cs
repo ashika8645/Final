@@ -3,11 +3,11 @@
 public class EnemyMelee : EnemyBase
 {
     [Header("Melee Settings")]
-    // damage inherited from Base
     public Transform attackPoint;
     public float attackRadius = 0.5f;
     public LayerMask playerLayer;
 
+    // Detect and damage player within attack radius
     public override void AttackEvent()
     {
         if (attackPoint == null) return;
@@ -20,6 +20,7 @@ public class EnemyMelee : EnemyBase
         }
     }
 
+    // Draw debug gizmos for attack range
     protected override void OnDrawGizmosSelected()
     {
         base.OnDrawGizmosSelected();

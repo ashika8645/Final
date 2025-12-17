@@ -1,0 +1,348 @@
+SPACE PILOT ADVENTURE
+Game Design Document
+2D Unity Action-Platformer
+Version 1.0
+November 2025
+ 
+MỤC LỤC
+
+
+ 
+I. TỔNG QUAN GAME
+1.1 Concept
+Space Pilot Adventure là game platformer 2D theo phong cách action-adventure, người chơi điều khiển một phi công không gian vượt qua 3 cảnh chơi với độ khó tăng dần, chiến đấu với sinh vật đột biến, vượt qua chướng ngại vật và thu thập vật phẩm để hoàn thành nhiệm vụ.
+
+1.2 Core Gameplay Loop
+Khám phá → Chiến đấu → Thu thập → Giải puzzle di chuyển → Tiến về đích
+1.3 Target Platform
+•	PC (Windows/Mac)
+•	Mobile (iOS/Android) - Optional
+•	Unity 2021.3 LTS trở lên
+ 
+II. GAME MECHANICS
+2.1 Player Character - Space Pilot
+A. Movement System
+Action	Control	Speed	Description
+Walk/Run	A/D hoặc ←/→	5 m/s	Di chuyển trái/phải
+Sprint	Shift + Move	8 m/s	Chạy nhanh (tiêu hao stamina)
+Jump	Space	Jump Force: 10	Nhảy cơ bản (đơn nhảy)
+Double Jump	Space x2	Jump Force: 8	Unlock sau Level 1
+Crouch	S hoặc ↓	2 m/s	Cúi xuống, qua đường hẹp
+Crawl	S + Move	2.5 m/s	Bò qua ống hẹp
+Climb	W/S trên thang	3 m/s	Leo thang, tường
+Slide	Shift + S	7 m/s	Trượt trên dốc xuống
+
+B. Combat System
+Controls:
+•	Bắn: Chuột trái / Ctrl
+•	Ngắm: Súng tự động hướng về phía chuột
+•	Reload: R (cho weapon có giới hạn đạn)
+
+Weapon	Damage	Fire Rate	Ammo	Unlock
+Laser Gun	25 HP	0.3s cooldown	Unlimited	Default
+Rapid Blaster	15 HP	0.15s cooldown	100 shots	Level 2
+Plasma Cannon	50 HP	1s cooldown	20 shots	Level 3
+
+C. Health & Lives System
+•	Total Lives: 2 (2 Hearts)
+•	HP per Life: 100 HP
+Damage Sources:
+- Enemy Contact: -20 HP
+- Enemy Projectile: -15 HP
+- Laser Trap: -30 HP
+- Spike Trap: -50 HP (instant death)
+- Fall Damage: -10 HP (nếu rơi từ cao >5m)
+
+Healing:
+- Health Pack (+50 HP)
+- Medical Kit (+100 HP - Full heal)
+- Auto-heal: +5 HP/3s khi không combat (Level 3 upgrade)
+ 
+2.2 Enemy System
+A. Enemy Types
+1. Grunt Mutant (Quái Cơ Bản)
+HP: 50 | Damage: 20 | Speed: 2 m/s
+Behavior: Patrol (di chuyển qua lại)
+Score: 10 points | Drop: Chip (80%)
+
+2. Shooter Mutant (Quái Bắn)
+HP: 75 | Damage: 15 (projectile) | Speed: 1.5 m/s
+Behavior: Patrol + Shoot khi phát hiện player
+Attack Range: 8m | Fire Rate: 2s cooldown
+Score: 20 points | Drop: Chip (60%), Ammo (30%)
+
+3. Flying Drone (Drone Bay)
+HP: 40 | Damage: 10 | Speed: 3 m/s
+Behavior: Fly in pattern (di chuyển theo pattern)
+Attack: Laser beam (0.5s charge)
+Score: 15 points | Drop: Energy Cell (50%)
+
+4. Heavy Guard (Quái Tank) - Level 2+
+HP: 150 | Damage: 30 | Speed: 1 m/s
+Behavior: Charge player khi phát hiện
+Shield: 50 HP (phải phá shield trước)
+Score: 50 points | Drop: Health Pack (70%)
+
+5. Boss - Mutant Commander (Level 3)
+HP: 500 | Phases: 3 (150/200/150 HP)
+Phase 1: Melee charge (30 dmg)
+Phase 2: Projectile spam (15 dmg x 5 shots)
+Phase 3: Laser sweep + minion spawn
+Score: 500 points | Drop: Victory Key
+ 
+2.3 Items & Collectibles
+A. Score Items
+Item	Score	Rarity	Description
+Bronze Chip	+10	Common	Chip đồng cơ bản
+Silver Chip	+25	Uncommon	Chip bạc
+Gold Chip	+50	Rare	Chip vàng
+Data Core	+100	Epic	Core dữ liệu quý
+
+B. Key Items
+•	Key Card (Yellow): Mở cửa Level 1 → Level 2
+•	Security Badge (Blue): Mở cửa Level 2 → Level 3
+•	Victory Core (Red): Hoàn thành game (sau khi defeat boss)
+
+C. Power-ups (Tạm thời - 30s)
+•	Shield Generator: Miễn nhiễm damage 1 hit
+•	Speed Boost: +50% movement speed
+•	Rapid Fire: Fire rate x2
+•	Invincibility: God mode 10s
+ 
+III. LEVEL DESIGN
+3.1 Level 1 - "Facility Escape"
+Theme: Cơ sở nghiên cứu bị phá hủy
+Length: 3-5 phút
+Difficulty: Tutorial + Easy
+
+Objectives:
+1.	Thu thập 5 Bronze Chips
+2.	Tiêu diệt 10 Grunt Mutants
+3.	Tìm Yellow Key Card
+4.	Đến cửa thoát
+
+Layout:
+[Start] → Tutorial Area → Platforming Section → Combat Zone → Key Room → [Exit Door]
+Mechanics Introduced:
+•	Movement (Run, Jump, Crouch)
+•	Basic Shooting
+•	Collecting Items
+•	Enemy Combat
+•	Simple Platforming
+
+Enemies:
+• 10x Grunt Mutants
+• 3x Flying Drones
+
+Collectibles:
+• 15 Bronze Chips (5 required)
+• 2 Health Packs
+• 1 Shield Power-up
+ 
+3.2 Level 2 - "Underground Complex"
+Theme: Hệ thống đường hầm ngầm
+Length: 5-8 phút
+Difficulty: Medium
+
+Objectives:
+1.	Thu thập 10 Silver Chips
+2.	Vượt qua Laser Maze
+3.	Bò qua ống thông gió
+4.	Tiêu diệt 15 enemies
+5.	Tìm Blue Security Badge
+6.	Đến cửa thoát
+
+New Mechanics:
+•	Crawling qua ống hẹp
+•	Climbing thang/tường
+•	Laser dodging
+•	Shooter enemies
+•	Shield system
+
+Enemies:
+• 8x Grunt Mutants
+• 5x Shooter Mutants
+• 2x Heavy Guards
+• 4x Flying Drones
+ 
+3.3 Level 3 - "Command Center Assault"
+Theme: Trung tâm chỉ huy địch
+Length: 8-12 phút
+Difficulty: Hard
+
+Objectives:
+1.	Thu thập 15 Gold Chips
+2.	Vượt qua tất cả chướng ngại
+3.	Tiêu diệt 25 enemies
+4.	Đánh bại Boss
+5.	Lấy Victory Core
+
+Boss Fight - Mutant Commander:
+Phase 1 (150 HP): Melee charges + Jump attacks
+Phase 2 (200 HP): Projectile spam + Summon 3 Grunt Mutants
+Phase 3 (150 HP): Laser sweep + Fast charges + Summon Flying Drones
+
+Win Condition: Reduce boss HP to 0
+Reward: +500 score, Victory Core, Game Complete
+ 
+IV. UI/UX DESIGN
+4.1 HUD (Heads-Up Display)
+Elements:
+•	Lives: 2 hearts (top-left)
+•	HP Bar: Thanh máu với số (80/100)
+•	Score: Điểm hiện tại
+•	Timer: Thời gian chơi level
+•	Weapon Icon: Vũ khí đang dùng + ammo
+•	Keys: Số chìa khóa đã thu thập
+•	Stamina Bar: Thanh stamina
+
+4.2 Main Menu
+Features:
+•	Play Game - Bắt đầu chơi
+•	How To Play - Hướng dẫn điều khiển
+•	Settings - Cài đặt (Audio, Graphics, Gameplay)
+•	Achievements - Thành tựu
+•	Quit - Thoát game
+
+4.3 Pause Menu
+•	Resume - Tiếp tục chơi
+•	Restart Level - Chơi lại màn
+•	Settings - Cài đặt
+•	Main Menu - Về menu chính
+•	Quit Game - Thoát game
+
+4.4 End Game Screen
+Victory Screen - Displays:
+•	Total Score
+•	Time Completed
+•	Accuracy %
+•	Enemies Killed
+•	Rank (S/A/B/C)
+
+Game Over Screen - Displays:
+•	Score achieved
+•	Level reached
+•	Time survived
+ 
+V. AUDIO DESIGN
+5.1 Music Tracks
+•	Main Menu: "Space Station" - Ambient electronic (Loop)
+•	Level 1: "Escape Protocol" - Upbeat action (4:00)
+•	Level 2: "Underground Tension" - Dark suspense (6:00)
+•	Level 3: "Final Assault" - Epic intense (8:00)
+•	Boss Fight: "Commander's Wrath" - Aggressive orchestral (3:30)
+•	Victory: "Heroes Return" - Triumphant fanfare (1:30)
+•	Game Over: "Mission Failed" - Somber defeat (0:45)
+
+5.2 Sound Effects
+Player SFX:
+• Footsteps, Jump/Land, Weapon Fire, Hit/Damage taken
+• Death scream, Item pickup, Key collected, Power-up activation
+
+Enemy SFX:
+• Grunt roar, Shooter weapon fire, Drone hover
+• Heavy Guard charge, Boss voice lines, Enemy death sounds
+
+Environment SFX:
+• Laser buzz, Door open/close, Platform moving
+• Explosion, Electric zap, Fire vent whoosh, Ambient machinery
+ 
+VI. VISUAL STYLE
+6.1 Art Direction
+Style: Sci-fi pixel art / Modern 2D
+
+Color Palette:
+• Primary: Deep Blue (#1A1A2E), Cyan (#0F4C75)
+• Secondary: Orange (#E94560), Yellow (#FFD700)
+• Environment: Dark grays, metallic silvers
+• Accent: Neon greens, purples (lighting)
+
+6.2 Character Design
+Space Pilot:
+•	Sleek space suit (blue/white)
+•	Helmet với visor phát sáng
+•	Jetpack (cosmetic)
+•	Animations: 8-10 states (Idle, Run, Jump, Shoot, Climb, etc.)
+
+Enemies:
+•	Grunt: Humanoid với mutations
+•	Shooter: Armored với energy rifle
+•	Drone: Floating mechanical sphere
+•	Heavy Guard: Bulky với shield
+•	Boss: 2x size, unique design
+ 
+VII. TECHNICAL SPECIFICATIONS
+7.1 Unity Project Setup
+•	Unity Version: 2021.3 LTS+
+•	Render Pipeline: URP (Universal Render Pipeline)
+•	Physics: 2D
+•	Resolution: 1920x1080 (16:9)
+•	Target FPS: 60
+
+7.2 Asset Requirements
+Sprites:
+• Player: ~100 sprites (10-12 states × 8-10 frames)
+• Enemies: ~200 sprites (5 types × 5-8 animations)
+• Environment: ~150 unique tiles/props
+• UI: ~50 elements
+
+Audio:
+• Music: 7 tracks (~20 minutes total)
+• SFX: ~60 sound effects
+
+Scripts:
+• ~30-40 C# scripts
+
+7.3 Performance Targets
+•	Draw Calls: < 100
+•	Memory: < 500 MB
+•	Load Time: < 3s per level
+ 
+VIII. DEVELOPMENT ROADMAP
+Phase 1: Prototype (2-3 tuần)
+1.	Player movement + physics
+2.	Basic shooting
+3.	Simple enemy AI
+4.	Test level (gray box)
+
+Phase 2: Vertical Slice (3-4 tuần)
+•	Level 1 complete với art
+•	All player animations
+•	3 enemy types functioning
+•	UI implementation
+
+Phase 3: Content Creation (4-6 tuần)
+•	Level 2 & 3 design + art
+•	Boss implementation
+•	All collectibles & power-ups
+•	Save/load system
+
+Phase 4: Polish (2-3 tuần)
+•	VFX & particles
+•	Sound design
+•	Balance testing
+•	Bug fixing
+
+Phase 5: Launch (1 tuần)
+•	Final testing
+•	Build for platforms
+•	Documentation
+•	Release!
+
+Total Timeline: 12-17 tuần (3-4 tháng)
+ 
+IX. MARKETING PITCH
+"Survive. Fight. Escape."
+Description:
+Blast your way through a mutant-infested space station in this action-packed 2D platformer. Master tight controls, battle grotesque enemies, and uncover the secrets of the facility before it's too late. Can you escape with your life?
+
+Key Features:
+•	Fast-paced action platforming
+•	Smooth, responsive controls
+•	Diverse enemy types & epic boss fight
+•	3 handcrafted levels with secrets
+•	Stunning sci-fi pixel art
+•	Adrenaline-pumping soundtrack
+•	Achievements & speedrun challenges
+
+--- END OF DOCUMENT ---

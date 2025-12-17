@@ -21,11 +21,13 @@ public class EnemyCharger : EnemyBase
 
     private bool isCharging = false;
 
+    // Start charge sequence
     public override void PerformAttack()
     {
         StartCoroutine(ChargeRoutine());
     }
 
+    // AI routine for charge attack phases
     IEnumerator ChargeRoutine()
     {
         isBusy = true;
@@ -86,6 +88,7 @@ public class EnemyCharger : EnemyBase
         }
     }
 
+    // Check for collision during charge
     bool CheckImpact()
     {
         Vector2 direction = isFacingRight ? Vector2.right : Vector2.left;
@@ -126,6 +129,7 @@ public class EnemyCharger : EnemyBase
         return false;
     }
 
+    // Check for ledges to avoid falling
     bool CheckLedge()
     {
         if (groundCheck == null) return false;
@@ -133,6 +137,7 @@ public class EnemyCharger : EnemyBase
         return hit.collider == null;
     }
 
+    // Handle stun state after impact or near ledge
     IEnumerator StunRoutine()
     {
         isCharging = false;
@@ -147,6 +152,7 @@ public class EnemyCharger : EnemyBase
         }
     }
 
+    // Recover from stun/charge
     IEnumerator RecoverRoutine()
     {
         isCharging = false;
@@ -161,6 +167,7 @@ public class EnemyCharger : EnemyBase
         }
     }
 
+    // Reset busy status to resume normal AI
     void ResetBusy()
     {
         isBusy = false;
@@ -169,6 +176,7 @@ public class EnemyCharger : EnemyBase
         SwitchState(EnemyState.Chase);
     }
 
+    // Handle death and stop routines
     protected override void Die()
     {
         StopAllCoroutines();
@@ -189,6 +197,7 @@ public class EnemyCharger : EnemyBase
         base.Die();
     }
 
+    // Draw debug gizmos
     protected override void OnDrawGizmosSelected()
     {
         base.OnDrawGizmosSelected();

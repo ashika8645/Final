@@ -19,6 +19,7 @@ public class CameraAimController : MonoBehaviour
 
     private bool isAiming;
 
+    // Initialize references and camera size
     void Start()
     {
         if (playerTransform == null) playerTransform = transform;
@@ -27,6 +28,7 @@ public class CameraAimController : MonoBehaviour
             cmCamera.Lens.OrthographicSize = defaultSize;
     }
 
+    // Handle input and update camera
     void Update()
     {
         isAiming = Input.GetMouseButton(1);
@@ -36,6 +38,7 @@ public class CameraAimController : MonoBehaviour
         HandlePan();
     }
 
+    // Adjust camera zoom based on aiming state
     void HandleZoom()
     {
         if (cmCamera == null) return;
@@ -49,6 +52,7 @@ public class CameraAimController : MonoBehaviour
         );
     }
 
+    // Pan camera towards mouse position when aiming
     void HandlePan()
     {
         if (cameraTarget == null) return;

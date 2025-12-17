@@ -15,7 +15,7 @@ public class BulletBehavior : MonoBehaviour
     public float chaseSpeed = 15f;
     public float rotateSpeed = 200f;
     public float detectRadius = 5f;
-    public float chaseRange = 5f; // Max distance to keep chasing
+    public float chaseRange = 5f; 
     public LayerMask targetLayer; 
     
     [Header("Blast Settings")]
@@ -30,17 +30,20 @@ public class BulletBehavior : MonoBehaviour
     
     private Collider2D[] hitResults = new Collider2D[10];
 
+    // Initialize rigidbody
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
     }
 
+    // Initialize bio and schedule destruction
     void Start()
     {
         Destroy(gameObject, lifeTime);
         if (type == BulletType.Chase) FindNearestTarget();
     }
 
+    // Handle bullet movement logic
     void FixedUpdate()
     {
         if (type == BulletType.Chase && target != null)
@@ -48,7 +51,7 @@ public class BulletBehavior : MonoBehaviour
             float distance = Vector2.Distance(transform.position, target.position);
             if (distance > chaseRange)
             {
-                target = null; // Stop chasing
+                target = null; 
             }
             else
             {
@@ -62,11 +65,11 @@ public class BulletBehavior : MonoBehaviour
         }
         else
         {
-             // Fly straight if no target or normal bullet
-             rb.linearVelocity = transform.right * chaseSpeed; // Ensure speed is maintained
+             rb.linearVelocity = transform.right * chaseSpeed; 
         }
     }
 
+    // Locate the nearest valid target
     void FindNearestTarget()
     {
         int hitCount = 0;
@@ -91,19 +94,17 @@ public class BulletBehavior : MonoBehaviour
         target = nearestTarget;
     }
 
+    // Handle collision events
     void OnTriggerEnter2D(Collider2D other)
     {
-        // Bỏ qua va chạm với đạn khác
         if (other.CompareTag("Bullet")) return;
 
-        // 1. Va chạm với Tường
         if (((1 << other.gameObject.layer) & groundLayer) != 0)
         {
             DestroyBullet();
             return;
         }
 
-        // 2. Va chạm với Mục tiêu (Dựa theo Tag)
         if (other.CompareTag(targetTag))
         {
             if (type == BulletType.Blast)
@@ -118,22 +119,22 @@ public class BulletBehavior : MonoBehaviour
         }
     }
 
+    // Apply damage to the target
     void DealDamage(GameObject obj)
     {
-        // Check Enemy
         if (obj.TryGetComponent(out EnemyBase enemy))
         {
             enemy.TakeDamage(damage);
             return;
         }
 
-        // Check Player
         if (obj.TryGetComponent(out PlayerHealth player))
         {
             player.TakeDamage(damage, transform.position);
         }
     }
 
+    // Handle area of effect damage
     void Explode()
     {
         Collider2D[] colliders = Physics2D.OverlapCircleAll(transform.position, blastRadius, targetLayer);
@@ -148,6 +149,7 @@ public class BulletBehavior : MonoBehaviour
         }
     }
 
+    // Destroy the bullet object
     void DestroyBullet()
     {
         if (explosionEffect != null && type == BulletType.Blast)

@@ -6,6 +6,7 @@ public class PlayerHealth : MonoBehaviour
     [Header("Health Stats")]
     public float maxHealth = 100f;
     private float currentHealth;
+    private bool isInvulnerable = false; 
 
     [Header("Knockback")]
     public float knockbackForce = 10f;
@@ -20,6 +21,7 @@ public class PlayerHealth : MonoBehaviour
     private PlayerMovement movementScript;
     private WeaponSwitcher weaponSwitcher;
 
+    // Initialize components and health
     void Start()
     {
         currentHealth = maxHealth;
@@ -27,16 +29,18 @@ public class PlayerHealth : MonoBehaviour
         movementScript = GetComponent<PlayerMovement>();
         weaponSwitcher = GetComponent<WeaponSwitcher>();
         
-        // Notify UI immediately
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
+    // Handle taking damage
     public void TakeDamage(float damage, Vector2 hitPosition)
     {
+        if (isInvulnerable) return; 
+
         currentHealth -= damage;
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
 
-        //if (anim != null) anim.SetTrigger("Hit");
+        StartCoroutine(ImmunityRoutine()); 
 
         if (currentHealth <= 0)
         {
@@ -48,6 +52,16 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    // Heal the player
+    public void Heal(float amount)
+    {
+        currentHealth += amount;
+        if (currentHealth > maxHealth) currentHealth = maxHealth;
+        
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+    }
+
+    // Apply knockback force
     void ApplyKnockback(Vector2 hitPosition)
     {
         if (movementScript != null)
@@ -58,6 +72,7 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
+    // Coroutine to handle knockback duration
     IEnumerator KnockbackRoutine(Vector2 dir)
     {
         movementScript.canMove = false;
@@ -69,6 +84,15 @@ public class PlayerHealth : MonoBehaviour
         movementScript.canMove = true;
     }
 
+    // Coroutine for immunity duration
+    IEnumerator ImmunityRoutine()
+    {
+        isInvulnerable = true;
+        yield return new WaitForSeconds(1.0f);
+        isInvulnerable = false;
+    }
+
+    // Handle player death
     void Die()
     {
         if (anim != null) anim.SetTrigger("Die");
@@ -78,15 +102,13 @@ public class PlayerHealth : MonoBehaviour
         {
             if (weaponSwitcher.weapon1 != null) weaponSwitcher.weapon1.SetActive(false);
             if (weaponSwitcher.weapon2 != null) weaponSwitcher.weapon2.SetActive(false);
-            weaponSwitcher.enabled = false; // Disable the switcher itself
+            weaponSwitcher.enabled = false; 
         }
 
         rb.linearVelocity = Vector2.zero;
         
-        // Reset Tag and Layer
         gameObject.tag = "Untagged";
         gameObject.layer = LayerMask.NameToLayer("Default");
         
-        // Add Game Over logic here
     }
 }

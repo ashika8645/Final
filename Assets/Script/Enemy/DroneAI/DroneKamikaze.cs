@@ -10,11 +10,13 @@ public class DroneKamikaze : EnemyDroneBase
 
     private bool isAttacking = false;
 
+    // Trigger self-destruct attack
     public override void PerformAttack()
     {
         StartCoroutine(KamikazeRoutine());
     }
 
+    // AI routine for dash attack and self-destruct
     IEnumerator KamikazeRoutine()
     {
         isBusy = true;
@@ -39,6 +41,7 @@ public class DroneKamikaze : EnemyDroneBase
         SelfDestruct(); 
     }
 
+    // Trigger explosion on collision
     void OnTriggerEnter2D(Collider2D other)
     {
         if (isAttacking)
@@ -50,6 +53,7 @@ public class DroneKamikaze : EnemyDroneBase
         }
     }
 
+    // Inflict AoE damage and destroy self
     void SelfDestruct()
     {
         if (explosionEffect != null)

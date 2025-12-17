@@ -12,30 +12,31 @@ public class EnemyBomb : MonoBehaviour
     private bool hasExploded = false;
     private int bounceCount = 0;
 
+    // Schedule explosion timer
     void Start()
     {
         Invoke(nameof(Explode), timeToExplode);
     }
 
+    // Handle collision logic
     void OnCollisionEnter2D(Collision2D collision)
     {
         if (hasExploded) return;
 
-        // Ưu tiên nổ ngay nếu chạm Player
         if (collision.gameObject.CompareTag("Player") || collision.gameObject.GetComponent<PlayerHealth>() != null)
         {
             Explode();
             return;
         }
         
-        // Logic nảy
         bounceCount++;
         if (bounceCount >= 2)
         {
-            Explode(); // Nổ ở lần chạm thứ 2
+            Explode(); 
         }
     }
 
+    // Trigger explosion damage
     void Explode()
     {
         hasExploded = true;
@@ -56,6 +57,7 @@ public class EnemyBomb : MonoBehaviour
         Destroy(gameObject);
     }
 
+    // Draw debug gizmos
     void OnDrawGizmos()
     {
         Gizmos.color = Color.red;

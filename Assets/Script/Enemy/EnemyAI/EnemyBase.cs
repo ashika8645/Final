@@ -1,12 +1,12 @@
 ﻿                                                    using UnityEngine;
 
-public enum EnemyState { Patrol, Chase, Attack }
+public enum EnemyState { Idle, Patrol, Chase, Attack }
 
 public class EnemyBase : MonoBehaviour
 {
     [Header("Base Stats")]
     public float maxHealth = 100f;
-    public float armor = 0f; // New Armor Stat
+    public float armor = 0f; 
     public float damage = 10f;
     public float moveSpeed = 3f;
     public float chaseSpeed = 5f;
@@ -43,6 +43,7 @@ public class EnemyBase : MonoBehaviour
     protected float sqrDetectionRange;
     protected float sqrAttackRange;
 
+    // Initialize stats and references
     protected virtual void Start()
     {
         TryGetComponent(out rb);
@@ -61,6 +62,7 @@ public class EnemyBase : MonoBehaviour
         }
     }
 
+    // Handle state machine logic
     protected virtual void Update()
     {
         if (isDead) return;
@@ -77,7 +79,6 @@ public class EnemyBase : MonoBehaviour
         {
             case EnemyState.Patrol:
                 PatrolLogic();
-                // Chỉ chuyển sang Chase nếu Player tồn tại
                 if (player != null && sqrDistToPlayer < sqrDetectionRange)
                 {
                     patrolTimer = 0;
@@ -92,7 +93,7 @@ public class EnemyBase : MonoBehaviour
                     break;
                 }
                 ChaseLogic();
-                if (sqrDistToPlayer > sqrDetectionRange * 2.25f) SwitchState(EnemyState.Patrol); // 1.5 * 1.5 = 2.25
+                if (sqrDistToPlayer > sqrDetectionRange * 2.25f) SwitchState(EnemyState.Patrol); 
                 if (sqrDistToPlayer <= sqrAttackRange) SwitchState(EnemyState.Attack);
                 break;
 
@@ -113,9 +114,9 @@ public class EnemyBase : MonoBehaviour
         UpdateAnimation();
     }
 
+    // Execute patrol behavior
     protected virtual void PatrolLogic()
     {
-        // Đang trong thời gian chờ quay đầu
         if (patrolTimer > 0)
         {
             patrolTimer -= Time.deltaTime;
@@ -124,20 +125,19 @@ public class EnemyBase : MonoBehaviour
             return;
         }
 
-        // Di chuyển
         rb.linearVelocity = new Vector2((isFacingRight ? 1 : -1) * moveSpeed, rb.linearVelocity.y);
 
-        // Raycast kiểm tra
         bool isGrounded = Physics2D.Raycast(groundCheck.position, Vector2.down, checkDistance, groundLayer);
         bool isWallAhead = Physics2D.Raycast(wallCheck.position, isFacingRight ? Vector2.right : Vector2.left, checkDistance, groundLayer);
 
         if (!isGrounded || isWallAhead)
         {
-            rb.linearVelocity = Vector2.zero; // Dừng lại
-            patrolTimer = patrolWaitTime;     // Bắt đầu chờ
+            rb.linearVelocity = Vector2.zero; 
+            patrolTimer = patrolWaitTime;     
         }
     }
 
+    // Execute chase behavior
     protected virtual void ChaseLogic()
     {
         if (player.position.x > transform.position.x && !isFacingRight) Flip();
@@ -145,6 +145,7 @@ public class EnemyBase : MonoBehaviour
         rb.linearVelocity = new Vector2((isFacingRight ? 1 : -1) * chaseSpeed, rb.linearVelocity.y);
     }
 
+    // Handle attack initiation
     protected virtual void AttackLogic(float sqrDistanceToTarget)
     {
         rb.linearVelocity = Vector2.zero;
@@ -155,16 +156,19 @@ public class EnemyBase : MonoBehaviour
         }
     }
 
+    // Trigger attack animation
     public virtual void PerformAttack()
     {
         anim.SetTrigger("Attack");
     }
 
+    // Placeholder for attack event (animation event)
     public virtual void AttackEvent()
     {
     }
 
-    public void TakeDamage(float damage)
+    // Apply damage to enemy
+    public virtual void TakeDamage(float damage)
     {
         if (isDead) return;
         
@@ -177,19 +181,19 @@ public class EnemyBase : MonoBehaviour
         if (currentHealth <= 0) Die();
     }
 
+    // Handle enemy death
     protected virtual void Die()
     {
         isDead = true;
         anim.SetTrigger("Die");
         rb.linearVelocity = Vector2.zero;
-        rb.bodyType = RigidbodyType2D.Dynamic; // Ensure gravity affects the corpse
+        rb.bodyType = RigidbodyType2D.Dynamic; 
 
         Collider2D myCol = GetComponent<Collider2D>();
         if (myCol != null)
         {
-            myCol.enabled = true; // Keep collider enabled for ground collision
+            myCol.enabled = true; 
             
-            // Ignore collision with Player so they can walk through
             if (player != null)
             {
                 Collider2D playerCol = player.GetComponent<Collider2D>();
@@ -200,23 +204,32 @@ public class EnemyBase : MonoBehaviour
             }
         }
 
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.AddScore(500);
+        }
+
         this.enabled = false;
         Destroy(gameObject, 5f);
     }
 
+    // Transition to a new state
     protected void SwitchState(EnemyState newState) => currentState = newState;
 
+    // Flip enemy direction
     protected void Flip()
     {
         isFacingRight = !isFacingRight;
         transform.Rotate(0f, 180f, 0f);
     }
 
+    // Update animation parameters
     protected virtual void UpdateAnimation()
     {
         anim.SetBool("IsMoving", Mathf.Abs(rb.linearVelocity.x) > 0.1f);
     }
 
+    // Draw debug gizmos
     protected virtual void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;

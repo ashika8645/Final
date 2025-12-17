@@ -7,12 +7,14 @@ public class EnemyDroneBase : EnemyBase
     public Transform[] waypoints;
     private int currentWaypointIndex = 0;
 
+    // Initialize with zero gravity
     protected override void Start()
     {
         base.Start();
         rb.gravityScale = 0; 
     }
 
+    // Execute flying patrol logic
     protected override void PatrolLogic()
     {
         if (waypoints.Length == 0) return;
@@ -29,6 +31,7 @@ public class EnemyDroneBase : EnemyBase
         }
     }
 
+    // Execute flying chase logic
     protected override void ChaseLogic()
     {
         Vector2 direction = (player.position - transform.position).normalized;
@@ -36,12 +39,14 @@ public class EnemyDroneBase : EnemyBase
         CheckFlip(direction.x);
     }
 
+    // Flip sprite based on velocity
     protected void CheckFlip(float xVelocity)
     {
         if (xVelocity > 0 && !isFacingRight) Flip();
         else if (xVelocity < 0 && isFacingRight) Flip();
     }
 
+    // Handle drone crash logic
     protected override void Die()
     {
         isDead = true;

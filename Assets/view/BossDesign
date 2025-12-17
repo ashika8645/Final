@@ -1,0 +1,239 @@
+# BOSS AI DESIGN DOCUMENT (Unity2D)
+
+## 1. Thông tin chung
+
+**Tên Boss (placeholder):** Abyss Guardian
+**Thể loại game:** 2D Action / Platformer
+**Engine:** Unity 2D
+**AI System:** Behaviour Tree
+**Mục tiêu thiết kế:**
+
+* Boss có hành vi rõ ràng, dễ đọc, không spam hành động
+* Tấn công đa dạng: cận chiến, tầm xa, kỹ năng đặc biệt
+* Đồng bộ animation – VFX – damage thông qua Animation Event
+* Có khoảng nghỉ giữa các quyết định (Decision Cooldown)
+
+---
+
+## 2. Danh sách hành động (Action List)
+
+### Core Actions
+
+* Idle
+* Walk
+* Death
+
+### Melee Combat
+
+* Stand Melee Attack (Đứng yên tấn công cận chiến)
+* Move Melee Attack (Di chuyển tấn công cận chiến)
+
+### Ranged Combat
+
+* Stand Ranged Attack (Đứng yên tấn công tầm xa)
+* Move Ranged Attack (Di chuyển tấn công tầm xa)
+
+### Special
+
+* Special Move – AOE Damage
+
+---
+
+## 3. Behaviour Tree – Tổng thể
+
+```
+ROOT
+ └── Selector
+      ├── IsDead? → Death
+      ├── SpecialMove Sequence
+      ├── Combat Selector
+      └── Idle / Walk
+```
+
+---
+
+## 4. Blackboard Variables
+
+* playerTransform
+* distanceToPlayer
+* isPlayerInMeleeRange
+* isPlayerInRange
+* canAttack
+* isMoving
+* isDead
+* decisionCooldown
+* currentHealth
+* facingDirection
+
+---
+
+## 5. Chi tiết Behaviour Tree
+
+### 5.1 Death Behaviour
+
+```
+Sequence
+ ├── CheckHealth <= 0
+ ├── StopMovement
+ ├── PlayDeathAnimation
+ └── DisableCollider & AI
+```
+
+**Mô tả:**
+
+* Khi HP ≤ 0, boss ngừng toàn bộ hành vi
+* Không gây damage sau khi death animation bắt đầu
+
+---
+
+### 5.2 Special Move – AOE Damage
+
+```
+Sequence
+ ├── CheckSpecialCooldown
+ ├── StopMovement
+ ├── PlaySpecialAnimation
+ ├── AnimationEvent → DealAOEDamage
+ ├── SpawnSpecialVFX
+ └── StartDecisionCooldown
+```
+
+**Cơ chế:**
+
+* Damage được kích hoạt bằng Animation Event
+* AOE sử dụng OverlapCircle hoặc Collider tạm thời
+* Gây damage cho Player trong vùng ảnh hưởng
+
+---
+
+### 5.3 Combat Selector
+
+```
+Selector
+ ├── Melee Combat
+ └── Ranged Combat
+```
+
+---
+
+### 5.4 Melee Combat
+
+#### 5.4.1 Stand Melee Attack
+
+```
+Sequence
+ ├── IsPlayerInMeleeRange?
+ ├── StopMovement
+ ├── PlayMeleeAttackAnimation
+ ├── AnimationEvent → EnableHitbox
+ ├── AnimationEvent → DisableHitbox
+ └── StartDecisionCooldown
+```
+
+**Damage:**
+
+* Hitbox là GameObject chứa Collider2D
+* Bật/tắt bằng Animation Event
+* Mỗi đòn đánh chỉ gây damage 1 lần
+
+---
+
+#### 5.4.2 Move Melee Attack
+
+```
+Sequence
+ ├── IsPlayerInMeleeRange?
+ ├── MoveTowardsPlayer
+ ├── PlayMoveMeleeAttackAnimation
+ ├── AnimationEvent → EnableHitbox
+ ├── AnimationEvent → DisableHitbox
+ └── StartDecisionCooldown
+```
+
+---
+
+### 5.5 Ranged Combat
+
+#### 5.5.1 Stand Ranged Attack
+
+```
+Sequence
+ ├── IsPlayerInRange?
+ ├── StopMovement
+ ├── PlayRangedAttackAnimation
+ ├── AnimationEvent → ShootProjectile
+ └── StartDecisionCooldown
+```
+
+---
+
+#### 5.5.2 Move Ranged Attack
+
+```
+Sequence
+ ├── IsPlayerInRange?
+ ├── MoveWhileShooting
+ ├── PlayMoveRangedAttackAnimation
+ ├── AnimationEvent → ShootProjectile
+ └── StartDecisionCooldown
+```
+
+---
+
+## 6. Projectile Design
+
+* Spawn từ FirePoint
+* Bay theo hướng boss đang facing
+* Gây damage khi va chạm Player (TagPlayer)
+* Tự destroy sau thời gian hoặc khi va chạm
+
+---
+
+## 7. Idle & Walk Behaviour
+
+### Idle
+
+* Player ở ngoài phạm vi tấn công
+* Boss đang trong Decision Cooldown
+
+### Walk
+
+* Tiếp cận Player
+* Hoặc tuần tra khi Player chưa bị phát hiện
+
+---
+
+## 8. Decision Cooldown System
+
+**Nguyên tắc:**
+
+* Sau mỗi hành động tấn công, boss luôn có khoảng nghỉ
+* Trong thời gian này boss không ra quyết định mới
+
+**Mục đích:**
+
+* Tránh spam hành động
+* Tạo nhịp đánh rõ ràng cho boss
+* Giúp player đọc được hành vi
+
+---
+
+## 9. Animation & VFX Mapping
+
+| Action  | Animation    | Animation Event       | VFX                   |
+| ------- | ------------ | --------------------- | --------------------- |
+| Melee   | Attack_Melee | Enable/Disable Hitbox | Slash Effect          |
+| Ranged  | Attack_Range | ShootProjectile       | Muzzle Flash          |
+| Special | Special      | DealAOEDamage         | Shockwave / Explosion |
+| Death   | Death        | —                     | Smoke / Dissolve      |
+
+---
+
+## 11. Kết luận
+
+Thiết kế Boss AI này đảm bảo:
+
+* Chuẩn kiến trúc Behaviour Tree
+* Đồng bộ chặt chẽ animation – VFX – damage
+* Nhịp độ combat hợp lý, không gây ức chế
+* Dễ mở rộng, bảo trì và tối ưu cho Unity2D

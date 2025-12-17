@@ -7,6 +7,7 @@ public class EffectAutoDestroy : MonoBehaviour
     public enum EffectType { None, Explosion }
     public EffectType effectType;
 
+    // Initialize effect and schedule destruction
     void Start()
     {
         if (effectType == EffectType.Explosion)
@@ -16,8 +17,6 @@ public class EffectAutoDestroy : MonoBehaviour
 
         if (TryGetComponent(out Animator anim))
         {
-            // Note: Keep in mind GetCurrentAnimatorStateInfo can sometimes be delayed in Start, 
-            // but assuming it works for current setup.
             AnimatorStateInfo stateInfo = anim.GetCurrentAnimatorStateInfo(0);
             Destroy(gameObject, stateInfo.length);
         }

@@ -7,6 +7,7 @@ public class EnemyShooter : EnemyBase
     public Transform firePoint;
     public float bulletSpeed = 10f;
 
+    // Update facing direction when attacking
     protected override void Update()
     {
         base.Update();
@@ -17,6 +18,7 @@ public class EnemyShooter : EnemyBase
         }
     }
 
+    // Instantiate and fire a bullet towards the player
     public override void AttackEvent()
     {
         if (bulletPrefab != null && firePoint != null)
@@ -33,7 +35,6 @@ public class EnemyShooter : EnemyBase
 
             if (bullet.TryGetComponent(out Rigidbody2D rbBullet))
             {
-                // Tính hướng bắn dựa trên vị trí Player actual
                 Vector2 dir;
                 if (player != null)
                 {
@@ -44,7 +45,6 @@ public class EnemyShooter : EnemyBase
                     dir = isFacingRight ? Vector2.right : Vector2.left;
                 }
 
-                // Xoay viên đạn theo hướng bắn
                 float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
                 bullet.transform.rotation = Quaternion.Euler(0, 0, angle);
 
@@ -53,6 +53,7 @@ public class EnemyShooter : EnemyBase
         }
     }
 
+    // Draw debug gizmos
     protected override void OnDrawGizmosSelected()
     {
         base.OnDrawGizmosSelected();

@@ -7,6 +7,15 @@ public class PlayerMovement : MonoBehaviour
     public float runSpeed = 7f;
     public float jumpForce = 7f;
 
+    [Header("Stamina Settings")]
+    public float maxStamina = 100f;
+    public float runCostPerSecond = 15f;
+    public float jumpCost = 10f;
+    public float staminaRegenRate = 10f;
+    public float regenDelay = 1f; 
+    private float currentStamina;
+    private float lastStaminaUseTime;
+
     [Header("Sound Settings")]
     public float footstepRate = 0.5f;
     public float runStepRate = 0.3f;
@@ -27,7 +36,6 @@ public class PlayerMovement : MonoBehaviour
     [Header("Wall Check")]
     public float wallCheckDistance = 0.6f;
 
-    // Biến này để PlayerHealth điều khiển khi bị Knockback
     [HideInInspector] public bool canMove = true;
 
     private Rigidbody2D rb;
@@ -36,42 +44,48 @@ public class PlayerMovement : MonoBehaviour
     private bool isGrounded;
     private bool isRunning;
 
+    // Initialize components and settings
     void Start()
     {
         TryGetComponent(out rb);
         TryGetComponent(out col);
+        
+        currentStamina = maxStamina;
         extraJumps = extraJumpsValue;
+        
+        UpdateStaminaUI();
 
-        // Tự động khử ma sát để không bị dính tường
         PhysicsMaterial2D noFrictionMat = new PhysicsMaterial2D();
         noFrictionMat.friction = 0f;
         noFrictionMat.bounciness = 0f;
         rb.sharedMaterial = noFrictionMat;
     }
 
+    // Handle movement input and logic
     void Update()
     {
         if (Time.timeScale == 0) return;
 
-        // Nếu đang bị đẩy lùi (Knockback) thì không nhận Input
         if (!canMove) return;
 
         moveInput = Input.GetAxisRaw("Horizontal");
 
         float moveDirectionDot = Vector2.Dot(transform.right, new Vector2(moveInput, 0));
         bool isMovingBackwards = moveDirectionDot < 0;
-        bool wasRunning = isRunning; // Check previous state
+        bool wasRunning = isRunning; 
 
-        if (Input.GetKey(KeyCode.LeftShift) && !isMovingBackwards && moveInput != 0)
+        if (Input.GetKey(KeyCode.LeftShift) && !isMovingBackwards && moveInput != 0 && currentStamina > 0)
         {
             isRunning = true;
+            ConsumeStamina(runCostPerSecond * Time.deltaTime);
         }
         else
         {
             isRunning = false;
         }
 
-        // Transition Logic: Reset timer if speeding up to avoid lag
+        HandleStaminaRegen();
+
         if (isRunning && !wasRunning)
         {
              if (Time.time < nextFootstepTime)
@@ -106,18 +120,27 @@ public class PlayerMovement : MonoBehaviour
         {
             if (isGrounded)
             {
-                Jump();
+                if (currentStamina >= jumpCost)
+                {
+                    Jump();
+                    ConsumeStamina(jumpCost);
+                }
             }
             else if (extraJumps > 0)
             {
-                Jump();
-                extraJumps--;
+                if (currentStamina >= jumpCost)
+                {
+                    Jump();
+                    ConsumeStamina(jumpCost);
+                    extraJumps--;
+                }
             }
         }
 
         UpdateAnimation();
     }
 
+    // Apply movement physics
     void FixedUpdate()
     {
         if (!canMove) return;
@@ -143,6 +166,7 @@ public class PlayerMovement : MonoBehaviour
         rb.linearVelocity = new Vector2(xVelocity, rb.linearVelocity.y);
     }
 
+    // Execute jump action
     void Jump()
     {
         rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0);
@@ -150,6 +174,40 @@ public class PlayerMovement : MonoBehaviour
         anim.SetTrigger("Jump");
     }
 
+    // Decrease stamina
+    void ConsumeStamina(float amount)
+    {
+        currentStamina -= amount;
+        if (currentStamina < 0) currentStamina = 0;
+        
+        lastStaminaUseTime = Time.time;
+        UpdateStaminaUI();
+    }
+
+    // Regenerate stamina over time
+    void HandleStaminaRegen()
+    {
+        if (!isRunning && Time.time >= lastStaminaUseTime + regenDelay)
+        {
+            if (currentStamina < maxStamina)
+            {
+                currentStamina += staminaRegenRate * Time.deltaTime;
+                if (currentStamina > maxStamina) currentStamina = maxStamina;
+                UpdateStaminaUI();
+            }
+        }
+    }
+
+    // Update stamina UI
+    void UpdateStaminaUI()
+    {
+        if (UIManager.Instance != null)
+        {
+            UIManager.Instance.UpdateStamina(currentStamina, maxStamina);
+        }
+    }
+
+    // Update animator parameters
     void UpdateAnimation()
     {
         float speed = Mathf.Abs(rb.linearVelocity.x);
@@ -172,6 +230,7 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
+    // Draw debug gizmos
     void OnDrawGizmosSelected()
     {
         if (groundCheck != null)

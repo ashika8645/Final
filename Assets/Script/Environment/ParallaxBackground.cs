@@ -12,21 +12,21 @@ namespace Environment
         private float width;
         private float effectiveWidth;
 
+        // Initialize dimensions and spawn initial clone
         private void Start()
         {
             CalculateDimensions();
 
             if (spawnNeighborOnStart)
             {
-                // Clone the first neighbor immediately behind this one
                 Vector3 spawnPos = transform.position + Vector3.right * effectiveWidth;
                 SpawnClone(spawnPos);
             }
         }
 
+        // Move background and spawn new ones when needed
         private void Update()
         {
-            // 1. Move
             transform.Translate(Vector3.left * speed * Time.deltaTime);
 
             if (transform.localPosition.x <= -effectiveWidth * 0.3f)
@@ -34,11 +34,11 @@ namespace Environment
                 Vector3 spawnPos = transform.position + Vector3.right * (effectiveWidth * 2);
                 SpawnClone(spawnPos);
 
-                // Goodbye
                 Destroy(gameObject);
             }
         }
 
+        // Spawn a clone of the background
         void SpawnClone(Vector3 position)
         {
             GameObject clone = Instantiate(gameObject, position, transform.rotation, transform.parent);
@@ -46,27 +46,24 @@ namespace Environment
             ParallaxBackground cloneScript = clone.GetComponent<ParallaxBackground>();
             if (cloneScript != null)
             {
-                cloneScript.spawnNeighborOnStart = false; // Important: Stop infinite recursion
+                cloneScript.spawnNeighborOnStart = false; 
                 cloneScript.speed = this.speed;
                 cloneScript.widthAdjustment = this.widthAdjustment;
             }
 
-            // Name it nicely to avoid (Clone)(Clone)(Clone)
             clone.name = gameObject.name.Replace("(Clone)", "");
         }
 
+        // Calculate background width based on Sprite or UI Rect
         void CalculateDimensions()
         {
             RectTransform rt = GetComponent<RectTransform>();
             if (rt != null)
             {
-                // UI Canvas
-                // Need to consider scale if UI is scaled
                 width = rt.rect.width * transform.localScale.x;
             }
             else
             {
-                // Sprite
                 SpriteRenderer sr = GetComponent<SpriteRenderer>();
                 if (sr != null)
                 {

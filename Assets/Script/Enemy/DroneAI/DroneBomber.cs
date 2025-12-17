@@ -10,12 +10,14 @@ public class DroneBomber : EnemyDroneBase
     public float throwForceHorizontal = 5f;
     public float throwForceVertical = 2f;
 
+    // Trigger base attack behavior
     public override void PerformAttack()
     {
         rb.linearVelocity = Vector2.zero;
         anim.SetTrigger("Attack");
     }
 
+    // Instantiate and lob bomb towards player
     public override void AttackEvent()
     {
         if (bombPrefab == null || dropPoint == null) return;
@@ -34,23 +36,19 @@ public class DroneBomber : EnemyDroneBase
             Vector2 origin = dropPoint.position;
             Vector2 target = player.position;
             
-            // Tính toán vận tốc ném để trúng Player
-            // Tăng thời gian bay để tạo đường cong (Lob) thay vì bắn thẳng (Launch)
             float distance = Vector2.Distance(origin, target);
-            // distance / 4f -> Vận tốc ngang khoảng 4 đơn vị/giây (Chậm hơn, vòng cung cao hơn)
             float timeToTarget = Mathf.Max(1.2f, distance / 4f); 
 
             Vector2 velocity = CalculateVelocity(origin, target, timeToTarget, rbBomb.gravityScale);
             
             rbBomb.linearVelocity = velocity;
-            rbBomb.AddTorque(Random.Range(-0.5f, 0.5f), ForceMode2D.Impulse); // Xoay rất nhẹ
+            rbBomb.AddTorque(Random.Range(-0.5f, 0.5f), ForceMode2D.Impulse); 
         }
     }
 
+    // Calculate arc velocity for projectile
     Vector2 CalculateVelocity(Vector2 origin, Vector2 target, float time, float gravityScale)
     {
-        // Công thức ném xiên: d = v*t + 0.5*a*t^2
-        // => v = (d - 0.5*a*t^2) / t
         Vector2 distance = target - origin;
         Vector2 gravity = Physics2D.gravity * gravityScale;
 
@@ -58,6 +56,7 @@ public class DroneBomber : EnemyDroneBase
         return velocity;
     }
 
+    // Draw debug gizmos
     protected override void OnDrawGizmosSelected()
     {
         base.OnDrawGizmosSelected();
