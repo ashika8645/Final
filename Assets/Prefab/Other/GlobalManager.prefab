@@ -153,7 +153,7 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 152a719ff75b1be4aa2d56198dde0330, type: 3}
   - name: Explosion
     sounds:
-    - {fileID: 8300000, guid: 8cfdf2ea756c3ce45811381bd848b862, type: 3}
+    - {fileID: 8300000, guid: e9a99967a01f0d748ad3801dddc91c3d, type: 3}
   - name: Run
     sounds:
     - {fileID: 8300000, guid: 4e1643a62a810204e958e7b61314a118, type: 3}

@@ -32,6 +32,7 @@ public class GunController : MonoBehaviour
     
     [Header("UI Settings")]
     public Sprite weaponIcon; 
+    public GameObject pickupPrefab; // Prefab to spawn when dropped
 
     [Header("Bullet Types")]
     public GameObject[] bulletPrefabs;
@@ -121,7 +122,7 @@ public class GunController : MonoBehaviour
         if (Time.timeScale == 0) return;
         if (isReloading) return;
 
-        if (Input.GetKeyDown(KeyCode.Q)) SwitchBulletType();
+
 
         if (Input.GetKeyDown(KeyCode.R) && currentAmmo < magazineSize)
         {
@@ -242,11 +243,5 @@ public class GunController : MonoBehaviour
         isReloading = false;
     }
 
-    // Cycle through available bullet types
-    void SwitchBulletType()
-    {
-        if (bulletPrefabs.Length == 0) return;
-        currentBulletIndex++;
-        if (currentBulletIndex >= bulletPrefabs.Length) currentBulletIndex = 0;
-    }
+
 }

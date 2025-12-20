@@ -1,90 +1,133 @@
 using UnityEngine;
+using System.Collections.Generic;
 
 public class WeaponSwitcher : MonoBehaviour
 {
     [Header("Components")]
-    public Animator anim; 
+    public Animator anim;
 
-    [Header("Weapon References")]
-    public GameObject weapon1; 
+    [Header("Weapons")]
+    public GameObject weapon1;
     public GameObject weapon2;
+    public List<GunController> unlockableGuns;
 
+    private bool isMainGunUnlocked = false;
     public GunController CurrentGun { get; private set; }
     public event System.Action<GunController> OnWeaponSwitched;
 
-    // Initialize weapons and equip default
+    // Initialization
     void Start()
     {
-        GunController tempGun = null;
-        SetupWeapon(weapon1, 0, ref tempGun);
-        SetupWeapon(weapon2, 1, ref tempGun);
+        if (unlockableGuns != null)
+            foreach (var gun in unlockableGuns) if (gun != null) gun.gameObject.SetActive(false);
 
-        EquipWeapon1();
+        GunController temp = null;
+        SetupWeapon(weapon2, 1, ref temp);
+
+        if (weapon1 != null)
+        {
+            SetupWeapon(weapon1, 0, ref temp);
+            weapon1.SetActive(false);
+        }
+
+        isMainGunUnlocked = false;
+        if (UIManager.Instance != null) UIManager.Instance.SetSlotVisibility(0, false);
+
+        EquipWeapon2();
     }
 
-    // Configure weapon settings and UI
-    void SetupWeapon(GameObject weaponObj, int index, ref GunController gunRef)
+    // Input
+    void Update()
     {
-        if (weaponObj == null) return;
+        if (Input.GetKeyDown(KeyCode.Alpha1) && isMainGunUnlocked && weapon1 != null) EquipWeapon1();
+        if (Input.GetKeyDown(KeyCode.Alpha2)) EquipWeapon2();
+    }
 
-        var gun = weaponObj.GetComponentInChildren<GunController>(true);
+    // Configure Logic
+    void SetupWeapon(GameObject obj, int index, ref GunController refGun)
+    {
+        if (obj == null) return;
+        var gun = obj.GetComponentInChildren<GunController>(true);
         if (gun != null)
         {
             gun.slotIndex = index;
             gun.Initialize();
-            
-            if (UIManager.Instance != null)
-            {
-                UIManager.Instance.UpdateWeaponIcon(index, gun.weaponIcon);
-                UIManager.Instance.UpdateAmmo(index, gun.GetCurrentAmmo(), gun.magazineSize);
-            }
-        }
-        else
-        {
-            Debug.LogError($"[WeaponSwitcher] No GunController found in children of {weaponObj.name}");
+            UpdateUI(index, gun);
         }
     }
 
-    // Handle weapon switch input
-    void Update()
+    void UpdateUI(int index, GunController gun)
     {
-        if (Input.GetKeyDown(KeyCode.Alpha1)) EquipWeapon1();
-        if (Input.GetKeyDown(KeyCode.Alpha2)) EquipWeapon2();
+        if (UIManager.Instance != null && gun != null)
+        {
+            UIManager.Instance.UpdateWeaponIcon(index, gun.weaponIcon);
+            UIManager.Instance.UpdateAmmo(index, gun.GetCurrentAmmo(), gun.magazineSize);
+        }
     }
 
-    // Switch to primary weapon
+    // Unlock new gun and drop old if exists
+    public void UnlockWeapon(string gunName)
+    {
+        GunController newGun = unlockableGuns.Find(g => g.gameObject.name == gunName);
+        if (newGun != null)
+        {
+            if (isMainGunUnlocked && weapon1 != null)
+            {
+                // Drop current gun
+                GunController current = unlockableGuns.Find(g => g != null && g.gameObject.activeSelf);
+                if (current != null && current.pickupPrefab != null)
+                {
+                    GameObject dropped = Instantiate(current.pickupPrefab, transform.position + Vector3.up * 0.5f, Quaternion.identity);
+                    if (dropped.TryGetComponent(out Rigidbody2D rb))
+                        rb.AddForce(new Vector2(Random.Range(-2f, 2f), 3f), ForceMode2D.Impulse);
+                }
+            }
+
+            // Disable all child guns
+            foreach (var gun in unlockableGuns) if (gun != null) gun.gameObject.SetActive(false);
+
+            // Enable new gun
+            newGun.gameObject.SetActive(true);
+            newGun.slotIndex = 0;
+            newGun.Initialize();
+            isMainGunUnlocked = true;
+
+            if (UIManager.Instance != null) UIManager.Instance.SetSlotVisibility(0, true);
+            UpdateUI(0, newGun);
+            EquipWeapon1();
+        }
+    }
+
+    public void EquipWeaponAtIndex(int index)
+    {
+        if (index == 0) EquipWeapon1();
+        else if (index == 1) EquipWeapon2();
+    }
+
+    // Switch Handlers
     void EquipWeapon1()
     {
         if (weapon1 == null) return;
-
         if (weapon2 != null) weapon2.SetActive(false);
-        
         weapon1.SetActive(true);
 
         if (anim != null) anim.SetBool("MainGun", true);
-
         CurrentGun = weapon1.GetComponentInChildren<GunController>(true);
         
         if (UIManager.Instance != null) UIManager.Instance.SetActiveSlot(0);
-
         OnWeaponSwitched?.Invoke(CurrentGun);
     }
 
-    // Switch to secondary weapon
     void EquipWeapon2()
     {
         if (weapon2 == null) return;
-
         if (weapon1 != null) weapon1.SetActive(false);
-        
         weapon2.SetActive(true);
 
         if (anim != null) anim.SetBool("MainGun", false);
-
         CurrentGun = weapon2.GetComponentInChildren<GunController>(true);
 
         if (UIManager.Instance != null) UIManager.Instance.SetActiveSlot(1);
-
         OnWeaponSwitched?.Invoke(CurrentGun);
     }
 }

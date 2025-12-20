@@ -42,14 +42,21 @@ public class EnemyDroneBase : EnemyBase
     // Flip sprite based on velocity
     protected void CheckFlip(float xVelocity)
     {
-        if (xVelocity > 0 && !isFacingRight) Flip();
-        else if (xVelocity < 0 && isFacingRight) Flip();
+        if (Mathf.Abs(xVelocity) > 0.1f)
+        {
+            if (xVelocity > 0 && !isFacingRight) Flip();
+            else if (xVelocity < 0 && isFacingRight) Flip();
+        }
     }
 
     // Handle drone crash logic
     protected override void Die()
     {
+        if (isDead) return;
         isDead = true;
+        
+        InvokeOnDeath();
+
         this.enabled = false; 
 
         anim.SetTrigger("Die");
@@ -65,6 +72,36 @@ public class EnemyDroneBase : EnemyBase
         {
             col.enabled = true;
             col.isTrigger = false; 
+            
+             if (player != null)
+            {
+                Collider2D playerCol = player.GetComponent<Collider2D>();
+                if (playerCol != null) Physics2D.IgnoreCollision(col, playerCol);
+            }
+        }
+
+        // Loot Drop
+        if (lootPrefabs != null && lootPrefabs.Length > 0)
+        {
+            float randomValue = Random.Range(0f, 100f);
+            if (randomValue <= dropChance)
+            {
+                if (dropAllLoot)
+                {
+                    foreach (var item in lootPrefabs) SpawnLootItem(item);
+                }
+                else
+                {
+                    int randomIndex = Random.Range(0, lootPrefabs.Length);
+                    SpawnLootItem(lootPrefabs[randomIndex]);
+                }
+            }
+        }
+
+        if (GameManager.Instance != null)
+        {
+            GameManager.Instance.AddScore(500);
+            GameManager.Instance.AddKill();
         }
 
         Destroy(gameObject, 3f);

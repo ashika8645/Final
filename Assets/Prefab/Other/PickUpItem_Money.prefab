@@ -29,7 +29,7 @@ Transform:
   m_GameObject: {fileID: 8469984599250790608}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -37.49, y: -3.79, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -164,6 +164,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PickupItem
   type: 1
-  value: 1
+  value: 10
+  requiresInteraction: 0
+  weaponName: 
   pickupEffect: {fileID: 0}
   pickupSound: {fileID: 0}

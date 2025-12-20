@@ -9,6 +9,9 @@ public class EnemyBomb : MonoBehaviour
     public GameObject explosionEffect;
     public LayerMask targetLayer;
 
+    [Header("Explosion Trigger")]
+    public bool explodeOnContact = true;
+
     private bool hasExploded = false;
     private int bounceCount = 0;
 
@@ -25,7 +28,10 @@ public class EnemyBomb : MonoBehaviour
 
         if (collision.gameObject.CompareTag("Player") || collision.gameObject.GetComponent<PlayerHealth>() != null)
         {
-            Explode();
+            if (explodeOnContact)
+            {
+                Explode();
+            }
             return;
         }
         

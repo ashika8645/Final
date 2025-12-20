@@ -8,6 +8,7 @@ TagManager:
   - Ground
   - Bullet
   - Boss
+  - Weapon
   layers:
   - Default
   - TransparentFX
@@ -20,8 +21,8 @@ TagManager:
   - Player
   - EnemyBullet
   - Bullet
-  - 
-  - 
+  - Weapon
+  - Camera
   - 
   - 
   - 

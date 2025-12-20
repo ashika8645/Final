@@ -13,6 +13,9 @@ public class CameraAimController : MonoBehaviour
     public float aimSize = 5f;
     public float zoomSpeed = 5f;
 
+    [Header("Offset Settings")]
+    public float verticalOffset = 0.15f;
+
     [Header("Pan/Shift Settings")]
     public float maxLookDistance = 3f;
     public float panSpeed = 5f;
@@ -31,6 +34,8 @@ public class CameraAimController : MonoBehaviour
     // Handle input and update camera
     void Update()
     {
+        if (Time.timeScale == 0) return;
+        
         isAiming = Input.GetMouseButton(1);
 
         HandleZoom();
@@ -57,7 +62,8 @@ public class CameraAimController : MonoBehaviour
     {
         if (cameraTarget == null) return;
 
-        Vector3 targetLocalPos = Vector3.zero;
+        // Mặc định luôn có offset theo trục Y
+        Vector3 targetLocalPos = new Vector3(0, verticalOffset, 0);
 
         if (isAiming)
         {
@@ -65,13 +71,13 @@ public class CameraAimController : MonoBehaviour
             mousePos.z = 0;
 
             Vector3 localMousePos = playerTransform.InverseTransformPoint(mousePos);
-
             localMousePos.z = 0;
 
-            Vector3 clampedOffset = Vector3.ClampMagnitude(localMousePos, maxLookDistance);
-
-            targetLocalPos = clampedOffset;
-
+            // Tính toán hướng nhìn thêm
+            Vector3 lookOffset = Vector3.ClampMagnitude(localMousePos, maxLookDistance);
+            
+            // Cộng thêm vào vị trí mặc định (đã có offset)
+            targetLocalPos += lookOffset;
         }
 
         cameraTarget.localPosition = Vector3.Lerp(

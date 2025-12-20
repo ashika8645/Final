@@ -79,7 +79,7 @@ public class EnemyBase : MonoBehaviour
         {
             case EnemyState.Patrol:
                 PatrolLogic();
-                if (player != null && sqrDistToPlayer < sqrDetectionRange)
+                if (player != null && sqrDistToPlayer < sqrDetectionRange && CanSeePlayer())
                 {
                     patrolTimer = 0;
                     SwitchState(EnemyState.Chase);
@@ -93,8 +93,8 @@ public class EnemyBase : MonoBehaviour
                     break;
                 }
                 ChaseLogic();
-                if (sqrDistToPlayer > sqrDetectionRange * 2.25f) SwitchState(EnemyState.Patrol); 
-                if (sqrDistToPlayer <= sqrAttackRange) SwitchState(EnemyState.Attack);
+                if (sqrDistToPlayer > sqrDetectionRange * 2.25f || !CanSeePlayer()) SwitchState(EnemyState.Patrol); 
+                if (sqrDistToPlayer <= sqrAttackRange && CanSeePlayer()) SwitchState(EnemyState.Attack);
                 break;
 
             case EnemyState.Attack:
@@ -140,9 +140,25 @@ public class EnemyBase : MonoBehaviour
     // Execute chase behavior
     protected virtual void ChaseLogic()
     {
-        if (player.position.x > transform.position.x && !isFacingRight) Flip();
-        else if (player.position.x < transform.position.x && isFacingRight) Flip();
-        rb.linearVelocity = new Vector2((isFacingRight ? 1 : -1) * chaseSpeed, rb.linearVelocity.y);
+        // Check if player is far enough horizontally to justify flipping
+        if (Mathf.Abs(player.position.x - transform.position.x) > 0.2f)
+        {
+            if (player.position.x > transform.position.x && !isFacingRight) Flip();
+            else if (player.position.x < transform.position.x && isFacingRight) Flip();
+        }
+
+        // Check for ground ahead before moving
+        bool isGroundedAhead = Physics2D.Raycast(groundCheck.position, Vector2.down, checkDistance, groundLayer);
+        
+        if (isGroundedAhead)
+        {
+            rb.linearVelocity = new Vector2((isFacingRight ? 1 : -1) * chaseSpeed, rb.linearVelocity.y);
+        }
+        else
+        {
+            // Stop if edge detected
+            rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
+        }
     }
 
     // Handle attack initiation
@@ -181,10 +197,29 @@ public class EnemyBase : MonoBehaviour
         if (currentHealth <= 0) Die();
     }
 
+    public event System.Action OnDeath;
+
+    protected void InvokeOnDeath()
+    {
+        OnDeath?.Invoke();
+    }
+
+    // ... existing code ...
+
+    [Header("Loot Settings")]
+    public GameObject[] lootPrefabs;
+    public float dropChance = 5f;
+    public bool dropAllLoot = false;
+    public float lootDropForce = 3f;
+
     // Handle enemy death
     protected virtual void Die()
     {
+        if (isDead) return;
         isDead = true;
+        
+        OnDeath?.Invoke();
+
         anim.SetTrigger("Die");
         rb.linearVelocity = Vector2.zero;
         rb.bodyType = RigidbodyType2D.Dynamic; 
@@ -204,13 +239,48 @@ public class EnemyBase : MonoBehaviour
             }
         }
 
+        // Loot Drop
+        if (lootPrefabs != null && lootPrefabs.Length > 0)
+        {
+            float randomValue = Random.Range(0f, 100f);
+            if (randomValue <= dropChance)
+            {
+                if (dropAllLoot)
+                {
+                    // Drop ALL items
+                    foreach (var item in lootPrefabs)
+                    {
+                        SpawnLootItem(item);
+                    }
+                }
+                else
+                {
+                    // Drop random item
+                    int randomIndex = Random.Range(0, lootPrefabs.Length);
+                    SpawnLootItem(lootPrefabs[randomIndex]);
+                }
+            }
+        }
+
         if (GameManager.Instance != null)
         {
             GameManager.Instance.AddScore(500);
+            GameManager.Instance.AddKill();
         }
 
         this.enabled = false;
         Destroy(gameObject, 5f);
+    }
+
+    protected void SpawnLootItem(GameObject prefab)
+    {
+        if (prefab == null) return;
+        GameObject loot = Instantiate(prefab, transform.position + Vector3.up * 0.5f, Quaternion.identity);
+        if (loot.TryGetComponent(out Rigidbody2D rbLoot))
+        {
+            float randomX = Random.Range(-1f, 1f);
+            rbLoot.AddForce(new Vector2(randomX, 1f) * lootDropForce, ForceMode2D.Impulse);
+        }
     }
 
     // Transition to a new state
@@ -230,6 +300,20 @@ public class EnemyBase : MonoBehaviour
     }
 
     // Draw debug gizmos
+    // Check Line of Sight
+    protected bool CanSeePlayer()
+    {
+        if (player == null) return false;
+        Vector2 dir = player.position - transform.position;
+        float dist = dir.magnitude;
+        
+        // Raycast to Check blocked by Ground/Wall
+        // Note: Assumes walls/ground are in 'groundLayer'
+        RaycastHit2D hit = Physics2D.Raycast(transform.position, dir, dist, groundLayer);
+        
+        return hit.collider == null;
+    }
+
     protected virtual void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
@@ -245,6 +329,13 @@ public class EnemyBase : MonoBehaviour
         {
             Gizmos.color = Color.blue;
             Gizmos.DrawLine(wallCheck.position, wallCheck.position + (isFacingRight ? Vector3.right : Vector3.left) * checkDistance);
+        }
+        
+        // Debug LOS
+        if (Application.isPlaying && player != null)
+        {
+            Gizmos.color = CanSeePlayer() ? Color.green : Color.red;
+            Gizmos.DrawLine(transform.position, player.position);
         }
     }
 }

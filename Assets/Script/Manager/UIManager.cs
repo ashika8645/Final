@@ -6,111 +6,104 @@ public class UIManager : MonoBehaviour
 {
     public static UIManager Instance { get; private set; }
 
-    [Header("UI Panels")]
+    [Header("Panels")]
     public GameObject pauseMenuPanel;
     public GameObject overLay;
+    public GameObject interactionPanel;
+    public TextMeshProUGUI interactionText;
 
     [Header("HUD")]
     public Slider healthSlider;
     public Slider staminaSlider;
     public TextMeshProUGUI moneyText;
     public TextMeshProUGUI cardText;
-    public TextMeshProUGUI scoreText; 
+    public TextMeshProUGUI scoreText;
 
     [Header("Boss HUD")]
     public GameObject bossHUDContainer;
     public Slider bossHealthSlider;
-    
+
     [System.Serializable]
     public struct WeaponSlot
     {
         public GameObject root;
         public Image icon;
-        public Slider ammoSlider; 
+        public Slider ammoSlider;
         public Image selectionOutline;
     }
 
-    public WeaponSlot[] weaponSlots; 
+    public WeaponSlot[] weaponSlots;
+
+    [Header("Fade UI")]
+    public Image fadePanel;
+    public GameObject livesHolder;
+    public TextMeshProUGUI livesText;
 
     private float targetStaminaFill = 1f;
     private float targetHealthFill = 1f;
     private float targetBossHealthFill = 0f;
-    
-    [Header("Settings")]
     public float barSmoothSpeed = 10f;
 
-    // Singleton pattern
+    // Singleton Init
     void Awake()
     {
-        if (Instance == null) Instance = this;
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
         else Destroy(gameObject);
     }
 
-    // Subscribe to events
+    // Setup
     void Start()
     {
         PlayerHealth playerHealth = Object.FindFirstObjectByType<PlayerHealth>();
-        if (playerHealth != null)
-        {
-            playerHealth.OnHealthChanged += UpdateHealthUI;
-        }
+        if (playerHealth != null) playerHealth.OnHealthChanged += UpdateHealthUI;
+
+        if (interactionPanel != null) interactionPanel.SetActive(false);
     }
 
-    // Update UI elements smoothly
+    // UI Smoothing
     void Update()
     {
         if (staminaSlider != null)
-        {
             staminaSlider.value = Mathf.Lerp(staminaSlider.value, targetStaminaFill, Time.deltaTime * barSmoothSpeed);
-        }
 
         if (healthSlider != null)
-        {
             healthSlider.value = Mathf.Lerp(healthSlider.value, targetHealthFill, Time.deltaTime * barSmoothSpeed);
-        }
 
         if (bossHealthSlider != null)
-        {
-             bossHealthSlider.value = Mathf.Lerp(bossHealthSlider.value, targetBossHealthFill, Time.deltaTime * barSmoothSpeed);
-        }
+            bossHealthSlider.value = Mathf.Lerp(bossHealthSlider.value, targetBossHealthFill, Time.deltaTime * barSmoothSpeed);
     }
 
-    // Update player health UI
-    public void UpdateHealthUI(float currentHealth, float maxHealth)
+    // ---------------- HUD UPDATES ----------------
+
+    public void UpdateHealthUI(float current, float max)
     {
-        if (maxHealth > 0)
-            targetHealthFill = currentHealth / maxHealth;
-        else
-            targetHealthFill = 0;
+        targetHealthFill = (max > 0) ? current / max : 0;
     }
 
-    // Update player stamina UI
-    public void UpdateStamina(float currentStamina, float maxStamina)
+    public void UpdateStamina(float current, float max)
     {
-        if (staminaSlider != null)
-        {
-             if (maxStamina > 0) targetStaminaFill = currentStamina / maxStamina;
-             else targetStaminaFill = 0;
-        }
+        targetStaminaFill = (max > 0) ? current / max : 0;
     }
 
-    // Update money text
     public void UpdateMoney(int amount)
     {
         if (moneyText != null) moneyText.text = amount.ToString("D4");
     }
 
-    // Update card count text
     public void UpdateCards(int amount)
     {
-         if (cardText != null) cardText.text = amount.ToString("D4");
+        if (cardText != null) cardText.text = amount.ToString("D4");
     }
 
+    // Score Animation
     private int currentDisplayedScore = 0;
     private int targetScore = 0;
     private Coroutine scoreCoroutine;
 
-    // Update score with animation
     public void UpdateScore(int amount)
     {
         targetScore = amount;
@@ -118,85 +111,64 @@ public class UIManager : MonoBehaviour
         scoreCoroutine = StartCoroutine(UpdateScoreRoutine());
     }
 
-    // Coroutine to animate score change
     System.Collections.IEnumerator UpdateScoreRoutine()
     {
         while (currentDisplayedScore < targetScore)
         {
             currentDisplayedScore += 100;
             if (currentDisplayedScore > targetScore) currentDisplayedScore = targetScore;
-            
             if (scoreText != null) scoreText.text = currentDisplayedScore.ToString("D4");
-            
             yield return new WaitForSeconds(0.05f);
         }
         currentDisplayedScore = targetScore;
         if (scoreText != null) scoreText.text = currentDisplayedScore.ToString("D4");
     }
 
-    // Update weapon ammo UI
-    public void UpdateAmmo(int slotIndex, float currentAmmo, float maxAmmo)
+    // ---------------- WEAPON UI ----------------
+
+    public void UpdateAmmo(int slot, float current, float max)
     {
-        if (slotIndex >= 0 && slotIndex < weaponSlots.Length)
+        if (slot >= 0 && slot < weaponSlots.Length && weaponSlots[slot].ammoSlider != null)
         {
-            var slider = weaponSlots[slotIndex].ammoSlider;
-            if (slider != null)
-            {
-                slider.maxValue = maxAmmo;
-                slider.value = currentAmmo;
-            }
-            else
-            {
-                Debug.LogWarning($"[UIManager] Slot {slotIndex} missing AmmoSlider!");
-            }
+            weaponSlots[slot].ammoSlider.maxValue = max;
+            weaponSlots[slot].ammoSlider.value = current;
         }
     }
 
-    // Update weapon icon
-    public void UpdateWeaponIcon(int slotIndex, Sprite icon)
+    public void UpdateWeaponIcon(int slot, Sprite icon)
     {
-        if (slotIndex >= 0 && slotIndex < weaponSlots.Length)
+        if (slot >= 0 && slot < weaponSlots.Length && weaponSlots[slot].icon != null)
         {
-            Image iconImg = weaponSlots[slotIndex].icon;
-            if (iconImg != null)
-            {
-                iconImg.sprite = icon;
-                iconImg.enabled = (icon != null);
-
-                if (icon != null)
-                {
-                    iconImg.color = Color.white; 
-                }
-            }
-            else
-            {
-                Debug.LogWarning($"[UIManager] Slot {slotIndex} missing Icon Image!");
-            }
+            weaponSlots[slot].icon.sprite = icon;
+            weaponSlots[slot].icon.enabled = (icon != null);
+            if (icon != null) weaponSlots[slot].icon.color = Color.white;
         }
     }
 
-    // Highlight active weapon slot
-    public void SetActiveSlot(int slotIndex)
+    public void SetActiveSlot(int slot)
     {
         for (int i = 0; i < weaponSlots.Length; i++)
         {
-            if (i >= weaponSlots.Length) break;
- 
-            bool isActive = (i == slotIndex);
-            
-            if (weaponSlots[i].selectionOutline != null)
-                weaponSlots[i].selectionOutline.enabled = isActive;
-            
-             if (weaponSlots[i].root != null)
-             {
-                 CanvasGroup cg = weaponSlots[i].root.GetComponent<CanvasGroup>();
-                 if (cg == null) cg = weaponSlots[i].root.AddComponent<CanvasGroup>();
-                 cg.alpha = isActive ? 1f : 0.5f;
-             }
+            bool isActive = (i == slot);
+            if (weaponSlots[i].selectionOutline != null) weaponSlots[i].selectionOutline.enabled = isActive;
+
+            if (weaponSlots[i].root != null)
+            {
+                var cg = weaponSlots[i].root.GetComponent<CanvasGroup>();
+                if (cg == null) cg = weaponSlots[i].root.AddComponent<CanvasGroup>();
+                cg.alpha = isActive ? 1f : 0.5f;
+            }
         }
     }
-    
-    // Toggle pause menu
+
+    public void SetSlotVisibility(int slot, bool isVisible)
+    {
+        if (slot >= 0 && slot < weaponSlots.Length && weaponSlots[slot].root != null)
+            weaponSlots[slot].root.SetActive(isVisible);
+    }
+
+    // ---------------- MENUS & PANELS ----------------
+
     public void SetPauseMenu(bool isActive)
     {
         if (pauseMenuPanel != null)
@@ -205,29 +177,81 @@ public class UIManager : MonoBehaviour
             pauseMenuPanel.SetActive(isActive);
         }
     }
-    
-    // Update boss health UI
-    public void UpdateBossHealth(float currentHealth, float maxHealth)
+
+    public void SetBossHealthActive(bool isActive)
+    {
+        if (bossHUDContainer != null) bossHUDContainer.SetActive(isActive);
+        else if (bossHealthSlider != null) bossHealthSlider.gameObject.SetActive(isActive);
+    }
+
+    public void UpdateBossHealth(float current, float max)
     {
         if (bossHealthSlider != null)
+            targetBossHealthFill = (max > 0) ? current / max : 0;
+    }
+
+    public void ShowInteractionPrompt(string text)
+    {
+        if (interactionPanel != null)
         {
-            if (maxHealth > 0)
-                targetBossHealthFill = currentHealth / maxHealth;
-            else
-                targetBossHealthFill = 0;
+            interactionPanel.SetActive(true);
+            if (interactionText != null) interactionText.text = text;
         }
     }
 
-    // Toggle boss HUD visibility
-    public void SetBossHealthActive(bool isActive)
+    public void HideInteractionPrompt()
     {
-        if (bossHUDContainer != null)
+        if (interactionPanel != null) interactionPanel.SetActive(false);
+    }
+
+    // ---------------- LIVES & FADE UI ----------------
+
+    public void SetLivesText(int value)
+    {
+        if (livesText != null) livesText.text = $"X {value}";
+    }
+
+    public void SetLivesHolderActive(bool isActive)
+    {
+        if (livesHolder != null) livesHolder.SetActive(isActive);
+        else if (livesText != null) livesText.gameObject.SetActive(isActive);
+    }
+
+    public void FadeOut(float duration, System.Action onComplete = null)
+    {
+        if (fadePanel != null)
         {
-            bossHUDContainer.SetActive(isActive);
+            SetLivesHolderActive(false);
+            fadePanel.gameObject.SetActive(true);
+            StartCoroutine(FadeRoutine(0f, 1f, duration, onComplete));
         }
-        else if (bossHealthSlider != null)
+    }
+
+    public void FadeIn(float duration, System.Action onComplete = null)
+    {
+        if (fadePanel != null)
         {
-            bossHealthSlider.gameObject.SetActive(isActive);
+            fadePanel.gameObject.SetActive(true);
+            StartCoroutine(FadeRoutine(1f, 0f, duration, () => {
+                fadePanel.gameObject.SetActive(false);
+                SetLivesHolderActive(false);
+                onComplete?.Invoke();
+            }));
         }
+    }
+
+    System.Collections.IEnumerator FadeRoutine(float start, float end, float duration, System.Action onComplete)
+    {
+        float timer = 0f;
+        Color c = fadePanel.color;
+        while (timer < duration)
+        {
+            timer += Time.deltaTime;
+            float alpha = Mathf.Lerp(start, end, timer / duration);
+            fadePanel.color = new Color(c.r, c.g, c.b, alpha);
+            yield return null;
+        }
+        fadePanel.color = new Color(c.r, c.g, c.b, end);
+        onComplete?.Invoke();
     }
 }

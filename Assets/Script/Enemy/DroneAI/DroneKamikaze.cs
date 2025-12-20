@@ -22,9 +22,21 @@ public class DroneKamikaze : EnemyDroneBase
         isBusy = true;
         isAttacking = true;
         rb.linearVelocity = Vector2.zero; 
-
+        
         anim.SetTrigger("Warning");
-        yield return new WaitForSeconds(1.0f);
+        
+        // Track player rotation during warning phase
+        float warningTimer = 0f;
+        while (warningTimer < 1.0f)
+        {
+            warningTimer += Time.deltaTime;
+            if (player != null)
+            {
+                Vector2 dirToPlayer = (player.position - transform.position).normalized;
+                CheckFlip(dirToPlayer.x);
+            }
+            yield return null;
+        }
 
         anim.SetTrigger("Attack");
 
@@ -35,6 +47,14 @@ public class DroneKamikaze : EnemyDroneBase
         {
             timer += Time.deltaTime;
             rb.linearVelocity = dashDir * dashSpeed;
+
+            // Manual collision check to prevent tunneling
+            if (player != null && Vector2.Distance(transform.position, player.position) < 1.0f)
+            {
+                SelfDestruct();
+                yield break;
+            }
+            
             yield return null;
         }
 
@@ -47,6 +67,18 @@ public class DroneKamikaze : EnemyDroneBase
         if (isAttacking)
         {
             if (other.CompareTag("Player") || ((1 << other.gameObject.layer) & groundLayer) != 0)
+            {
+                SelfDestruct();
+            }
+        }
+    }
+
+    // Handle physical collisions as well
+    void OnCollisionEnter2D(Collision2D collision)
+    {
+        if (isAttacking)
+        {
+            if (collision.collider.CompareTag("Player") || ((1 << collision.gameObject.layer) & groundLayer) != 0) 
             {
                 SelfDestruct();
             }

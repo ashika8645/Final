@@ -3,10 +3,10 @@ using UnityEngine;
 
 public class PlayerHealth : MonoBehaviour
 {
-    [Header("Health Stats")]
+    [Header("Stats")]
     public float maxHealth = 100f;
     private float currentHealth;
-    private bool isInvulnerable = false; 
+    private bool isInvulnerable = false;
 
     [Header("Knockback")]
     public float knockbackForce = 10f;
@@ -14,77 +14,67 @@ public class PlayerHealth : MonoBehaviour
 
     [Header("Components")]
     public Animator anim;
-
+    
     public event System.Action<float, float> OnHealthChanged;
 
     private Rigidbody2D rb;
     private PlayerMovement movementScript;
     private WeaponSwitcher weaponSwitcher;
 
-    // Initialize components and health
+    // Initialization
     void Start()
     {
         currentHealth = maxHealth;
         rb = GetComponent<Rigidbody2D>();
         movementScript = GetComponent<PlayerMovement>();
         weaponSwitcher = GetComponent<WeaponSwitcher>();
-        
+
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
-    // Handle taking damage
+    // Apply damage to player
     public void TakeDamage(float damage, Vector2 hitPosition)
     {
-        if (isInvulnerable) return; 
+        if (isInvulnerable || currentHealth <= 0) return;
 
         currentHealth -= damage;
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        StartCoroutine(ImmunityRoutine());
 
-        StartCoroutine(ImmunityRoutine()); 
-
-        if (currentHealth <= 0)
-        {
-            Die();
-        }
-        else
-        {
-            ApplyKnockback(hitPosition);
-        }
+        if (currentHealth <= 0) Die();
+        else ApplyKnockback(hitPosition);
     }
 
-    // Heal the player
+    // Restore health
     public void Heal(float amount)
     {
         currentHealth += amount;
         if (currentHealth > maxHealth) currentHealth = maxHealth;
-        
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
-    // Apply knockback force
+    // Apply physical knockback
     void ApplyKnockback(Vector2 hitPosition)
     {
         if (movementScript != null)
         {
-            Vector2 knockbackDir = (transform.position - (Vector3)hitPosition).normalized;
-            knockbackDir = new Vector2(knockbackDir.x, 0.5f).normalized;
-            StartCoroutine(KnockbackRoutine(knockbackDir));
+            Vector2 dir = (transform.position - (Vector3)hitPosition).normalized;
+            dir = new Vector2(dir.x, 0.5f).normalized;
+            StartCoroutine(KnockbackRoutine(dir));
         }
     }
 
-    // Coroutine to handle knockback duration
+    // Handle knockback physics
     IEnumerator KnockbackRoutine(Vector2 dir)
     {
         movementScript.canMove = false;
         rb.linearVelocity = Vector2.zero;
         rb.AddForce(dir * knockbackForce, ForceMode2D.Impulse);
-
         yield return new WaitForSeconds(knockbackDuration);
-
         movementScript.canMove = true;
     }
 
-    // Coroutine for immunity duration
+    // Handle immunity frame
     IEnumerator ImmunityRoutine()
     {
         isInvulnerable = true;
@@ -92,23 +82,121 @@ public class PlayerHealth : MonoBehaviour
         isInvulnerable = false;
     }
 
-    // Handle player death
+    // Disable player on death
     void Die()
     {
         if (anim != null) anim.SetTrigger("Die");
-        if (movementScript != null) movementScript.enabled = false;
-        
+
+        if (movementScript != null)
+        {
+            movementScript.canMove = false;
+            movementScript.enabled = false;
+        }
+
         if (weaponSwitcher != null)
         {
             if (weaponSwitcher.weapon1 != null) weaponSwitcher.weapon1.SetActive(false);
             if (weaponSwitcher.weapon2 != null) weaponSwitcher.weapon2.SetActive(false);
-            weaponSwitcher.enabled = false; 
+            weaponSwitcher.enabled = false;
         }
 
         rb.linearVelocity = Vector2.zero;
-        
-        gameObject.tag = "Untagged";
-        gameObject.layer = LayerMask.NameToLayer("Default");
-        
+        rb.simulated = false;
+    }
+
+    // Event called by death animation
+    public void OnDeathAnimationFinished()
+    {
+        bool canRespawn = false;
+        if (GameManager.Instance != null)
+        {
+            canRespawn = GameManager.Instance.LoseLife();
+        }
+        StartCoroutine(DeathSequence(canRespawn));
+    }
+
+    // Manage Respawn or Game Over sequence
+    IEnumerator DeathSequence(bool canRespawn)
+    {
+        // 1. Fade Out
+        bool fadeComplete = false;
+        if (UIManager.Instance != null) UIManager.Instance.FadeOut(1.0f, () => fadeComplete = true);
+        else fadeComplete = true;
+        yield return new WaitUntil(() => fadeComplete);
+
+        // 2. Wait in Black
+        yield return new WaitForSeconds(0.5f);
+
+        // 3. Show Lives UI
+        if (UIManager.Instance != null && GameManager.Instance != null)
+        {
+            int lives = GameManager.Instance.currentLives;
+            UIManager.Instance.SetLivesText(lives + 1); // Show previous lives
+            UIManager.Instance.SetLivesHolderActive(true);
+            yield return new WaitForSeconds(0.5f);
+            
+            UIManager.Instance.SetLivesText(lives); // Show new lives
+        }
+        yield return new WaitForSeconds(2.0f);
+
+        if (canRespawn)
+        {
+            // 4. Reset & Respawn
+            if (UIManager.Instance != null) UIManager.Instance.SetLivesHolderActive(false);
+            yield return new WaitForSeconds(0.5f);
+
+            RespawnTransformation();
+            ResetPlayerState();
+
+            if (UIManager.Instance != null) UIManager.Instance.FadeIn(1.0f);
+        }
+        else
+        {
+            Debug.Log("[Game] GAME OVER");
+            // Here we can trigger the Game Over UI/Scene load in the future
+        }
+    }
+
+    // Teleport to nearest spawn point
+    void RespawnTransformation()
+    {
+        GameObject[] points = GameObject.FindGameObjectsWithTag("Respawn");
+        if (points.Length > 0)
+        {
+            GameObject closest = null;
+            float minDst = Mathf.Infinity;
+            foreach (var p in points)
+            {
+                float d = Vector3.Distance(p.transform.position, transform.position);
+                if (d < minDst) { minDst = d; closest = p; }
+            }
+            if (closest != null) transform.position = closest.transform.position;
+        }
+    }
+
+    // Reset stats and components
+    void ResetPlayerState()
+    {
+        currentHealth = maxHealth;
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+
+        rb.simulated = true;
+        if (movementScript != null)
+        {
+            movementScript.enabled = true;
+            movementScript.canMove = true;
+        }
+
+        if (weaponSwitcher != null)
+        {
+            weaponSwitcher.enabled = true;
+            weaponSwitcher.EquipWeaponAtIndex(1);
+        }
+
+        if (anim != null)
+        {
+            anim.Rebind();
+            anim.Update(0f);
+        }
     }
 }
