@@ -7,7 +7,7 @@ public class EffectAutoDestroy : MonoBehaviour
     public enum EffectType { None, Explosion }
     public EffectType effectType;
 
-    // Initialize effect and schedule destruction
+    // Tự hủy object sau thời gian định sẵn hoặc theo Animation
     void Start()
     {
         if (effectType == EffectType.Explosion)

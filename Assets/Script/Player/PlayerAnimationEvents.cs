@@ -4,13 +4,13 @@ public class PlayerAnimationEvents : MonoBehaviour
 {
     private PlayerHealth playerHealth;
 
-    // Initialization
+    // Lấy reference
     void Start()
     {
         playerHealth = GetComponentInParent<PlayerHealth>();
     }
 
-    // Called by Animation Event
+    // Sự kiện gọi khi Animation chết kết thúc
     public void OnDeathAnimationFinished()
     {
         if (playerHealth != null)

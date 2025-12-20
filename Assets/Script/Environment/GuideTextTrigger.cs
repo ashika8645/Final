@@ -4,13 +4,14 @@ using TMPro;
 public class GuideTextTrigger : MonoBehaviour
 {
     [Header("Settings")]
-    public TMP_Text targetText; // Supports both TextMeshPro (World) and TextMeshProUGUI
+    public TMP_Text targetText; // Hỗ trợ cả TMP World và UI
     public float fadeDuration = 1.0f;
     public bool startTransparent = true;
 
     private float targetAlpha = 0f;
     private float currentAlpha = 0f;
 
+    // Tìm component Text và khởi tạo alpha
     void Start()
     {
         if (targetText == null)
@@ -32,6 +33,7 @@ public class GuideTextTrigger : MonoBehaviour
         }
     }
 
+    // Cập nhật hiệu ứng fade in/out
     void Update()
     {
         if (Mathf.Abs(currentAlpha - targetAlpha) > 0.01f)
@@ -42,6 +44,7 @@ public class GuideTextTrigger : MonoBehaviour
         }
     }
 
+    // Hiện text khi Player vào vùng
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag("Player"))
@@ -50,6 +53,7 @@ public class GuideTextTrigger : MonoBehaviour
         }
     }
 
+    // Ẩn text khi Player ra khỏi vùng
     private void OnTriggerExit2D(Collider2D collision)
     {
         if (collision.CompareTag("Player"))
@@ -58,6 +62,7 @@ public class GuideTextTrigger : MonoBehaviour
         }
     }
 
+    // Thiết lập độ trong suốt của text
     void SetTextAlpha(float a)
     {
         if (targetText != null)

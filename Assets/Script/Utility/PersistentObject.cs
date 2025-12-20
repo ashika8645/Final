@@ -5,9 +5,9 @@ public class PersistentObject : MonoBehaviour
     [Tooltip("Unique ID to prevent duplicates (e.g., 'Player').")]
     public string objectID;
 
+    // Đảm bảo chỉ tồn tại một instance duy nhất qua các Scene
     void Awake()
     {
-        // Check for duplicates
         PersistentObject[] objs = Object.FindObjectsByType<PersistentObject>(FindObjectsSortMode.None);
         foreach (var obj in objs)
         {

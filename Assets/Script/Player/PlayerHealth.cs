@@ -1,5 +1,6 @@
 ﻿using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerHealth : MonoBehaviour
 {
@@ -21,7 +22,7 @@ public class PlayerHealth : MonoBehaviour
     private PlayerMovement movementScript;
     private WeaponSwitcher weaponSwitcher;
 
-    // Initialization
+    // Khởi tạo máu và các component
     void Start()
     {
         currentHealth = maxHealth;
@@ -32,7 +33,7 @@ public class PlayerHealth : MonoBehaviour
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
-    // Apply damage to player
+    // Nhận sát thương và xử lý knockback
     public void TakeDamage(float damage, Vector2 hitPosition)
     {
         if (isInvulnerable || currentHealth <= 0) return;
@@ -45,7 +46,7 @@ public class PlayerHealth : MonoBehaviour
         else ApplyKnockback(hitPosition);
     }
 
-    // Restore health
+    // Hồi máu
     public void Heal(float amount)
     {
         currentHealth += amount;
@@ -53,7 +54,7 @@ public class PlayerHealth : MonoBehaviour
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
-    // Apply physical knockback
+    // Tính toán hướng knockback
     void ApplyKnockback(Vector2 hitPosition)
     {
         if (movementScript != null)
@@ -64,7 +65,7 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    // Handle knockback physics
+    // Coroutine thực hiện lực đẩy lùi
     IEnumerator KnockbackRoutine(Vector2 dir)
     {
         movementScript.canMove = false;
@@ -74,7 +75,7 @@ public class PlayerHealth : MonoBehaviour
         movementScript.canMove = true;
     }
 
-    // Handle immunity frame
+    // Thời gian bất tử sau khi trúng đòn
     IEnumerator ImmunityRoutine()
     {
         isInvulnerable = true;
@@ -82,7 +83,7 @@ public class PlayerHealth : MonoBehaviour
         isInvulnerable = false;
     }
 
-    // Disable player on death
+    // Xử lý khi Player chết
     void Die()
     {
         if (anim != null) anim.SetTrigger("Die");
@@ -104,7 +105,7 @@ public class PlayerHealth : MonoBehaviour
         rb.simulated = false;
     }
 
-    // Event called by death animation
+    // Sự kiện Animation gọi khi chết xong
     public void OnDeathAnimationFinished()
     {
         bool canRespawn = false;
@@ -115,7 +116,7 @@ public class PlayerHealth : MonoBehaviour
         StartCoroutine(DeathSequence(canRespawn));
     }
 
-    // Manage Respawn or Game Over sequence
+    // Chuỗi xử lý Fade màn hình và hồi sinh/Game Over
     IEnumerator DeathSequence(bool canRespawn)
     {
         // 1. Fade Out
@@ -153,11 +154,12 @@ public class PlayerHealth : MonoBehaviour
         else
         {
             Debug.Log("[Game] GAME OVER");
-            // Here we can trigger the Game Over UI/Scene load in the future
+            // Load EndScene if Game Over
+            SceneManager.LoadScene("EndScene");
         }
     }
 
-    // Teleport to nearest spawn point
+    // Di chuyển Player tới điểm hồi sinh gần nhất
     void RespawnTransformation()
     {
         GameObject[] points = GameObject.FindGameObjectsWithTag("Respawn");
@@ -174,7 +176,7 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    // Reset stats and components
+    // Reset lại trạng thái Player
     void ResetPlayerState()
     {
         currentHealth = maxHealth;

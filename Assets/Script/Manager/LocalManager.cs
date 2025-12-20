@@ -6,7 +6,7 @@ public class LocalManager : MonoBehaviour
 
     private bool isPaused = false;
 
-    // Initialize singleton instance
+    // Khởi tạo Singleton
     void Awake()
     {
         if (Instance == null)
@@ -19,7 +19,7 @@ public class LocalManager : MonoBehaviour
         }
     }
 
-    // Check for pause input
+    // Kiểm tra Input Pause
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Escape))
@@ -28,7 +28,7 @@ public class LocalManager : MonoBehaviour
         }
     }
 
-    // Toggle game pause state and UI
+    // Bật/Tắt Pause và UI Pause
     public void TogglePause()
     {
         isPaused = !isPaused;

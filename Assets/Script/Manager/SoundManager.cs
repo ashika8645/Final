@@ -35,7 +35,7 @@ public class SoundManager : MonoBehaviour
     public static float BGMVolume { get; private set; }
     public static float SFXVolume { get; private set; }
 
-    // Initialize Singleton and Audio sources
+    // Khởi tạo Singleton và Audio sources
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -72,33 +72,32 @@ public class SoundManager : MonoBehaviour
         PlayMusicForScene();
     }
 
-    // Subscribe to scene load event
+    // Đăng ký sự kiện load scene
     private void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
-    // Unsubscribe from scene load event
+    // Hủy đăng ký sự kiện load scene
     private void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
-    // Handle scene loaded event
+    // Xử lý khi scene được load
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         PlayMusicForScene();
     }
 
-
-    // Play a sound by type (2D)
+    // Phát âm thanh (2D)
     public static void PlaySound(SoundType sound, Vector3? position = null)
     {
         if (Instance == null) return;
         PlaySoundRandom(sound, 1f, 1f, 1f, position);
     }
 
-    // Play a sound with randomization and positioning
+    // Phát âm thanh tùy chỉnh (Pitch, Volume, Position)
     public static void PlaySoundRandom(
         SoundType sound,
         float minPitch = 0.9f,
@@ -147,7 +146,7 @@ public class SoundManager : MonoBehaviour
         source.Play();
     }
 
-    // Get an available audio source from the pool
+    // Lấy Audio Source trống trong pool
     private AudioSource GetAvailableSFXSource()
     {
         foreach (AudioSource src in sfxPool)
@@ -158,7 +157,7 @@ public class SoundManager : MonoBehaviour
         return null;
     }
 
-    // Destroy temporary audio source after playing
+    // Hủy Audio Source tạm sau khi phát xong
     private IEnumerator DestroyAfterPlay(AudioSource src, float duration)
     {
         yield return new WaitForSeconds(duration + 0.1f);
@@ -166,7 +165,7 @@ public class SoundManager : MonoBehaviour
             Destroy(src.gameObject);
     }
 
-    // Play background music based on the current scene
+    // Phát nhạc nền dựa trên Scene hiện tại
     public void PlayMusicForScene()
     {
         string sceneName = SceneManager.GetActiveScene().name;
@@ -180,14 +179,14 @@ public class SoundManager : MonoBehaviour
         PlayBGM(bgm);
     }
 
-    // Play specific background music
+    // Phát nhạc nền cụ thể
     public static void PlayBGM(SoundType bgmType)
     {
         if (Instance == null) return;
         Instance.StartCoroutine(Instance.PlayBGMWithDelay(0.25f, bgmType));
     }
 
-    // Coroutine to play BGM with a delay
+    // Coroutine phát nhạc nền có độ trễ
     private IEnumerator PlayBGMWithDelay(float delay, SoundType bgmType)
     {
         yield return new WaitForSeconds(delay);
@@ -214,28 +213,28 @@ public class SoundManager : MonoBehaviour
         bgmSource.Play();
     }
 
-    // Pause background music
+    // Tạm dừng nhạc nền
     public static void PauseBGM()
     {
         if (Instance == null) return;
         Instance.bgmSource.Pause();
     }
 
-    // Unpause background music
+    // Tiếp tục phát nhạc nền
     public static void UnPauseBGM()
     {
         if (Instance == null) return;
         Instance.bgmSource.UnPause();
     }
 
-    // Stop background music
+    // Dừng nhạc nền
     public static void StopBGM()
     {
         if (Instance == null) return;
         Instance.bgmSource.Stop();
     }
 
-    // Set master volume
+    // Thiết lập âm lượng tổng
     public static void SetMasterVolume(float volume)
     {
         MasterVolume = Mathf.Clamp01(volume);
@@ -243,7 +242,7 @@ public class SoundManager : MonoBehaviour
         PlayerPrefs.SetFloat(PREF_MASTER_VOLUME, MasterVolume);
     }
 
-    // Set BGM volume
+    // Thiết lập âm lượng nhạc nền
     public static void SetBGMVolume(float volume)
     {
         BGMVolume = Mathf.Clamp01(volume);
@@ -252,7 +251,7 @@ public class SoundManager : MonoBehaviour
         PlayerPrefs.SetFloat(PREF_BGM_VOLUME, BGMVolume);
     }
 
-    // Set SFX volume
+    // Thiết lập âm lượng hiệu ứng
     public static void SetSFXVolume(float volume)
     {
         SFXVolume = Mathf.Clamp01(volume);

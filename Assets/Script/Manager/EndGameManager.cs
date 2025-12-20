@@ -11,6 +11,7 @@ public class EndGameManager : MonoBehaviour
     public TextMeshProUGUI killsText;
     public TextMeshProUGUI moneyText;
 
+    // Khởi tạo hiển thị kết quả và mở chuột
     void Start()
     {
         DisplayStats();
@@ -20,6 +21,7 @@ public class EndGameManager : MonoBehaviour
         Cursor.visible = true;
     }
 
+    // Hiển thị thông số (Điểm, Kill, Thời gian)
     void DisplayStats()
     {
         if (GameManager.Instance != null)
@@ -36,6 +38,7 @@ public class EndGameManager : MonoBehaviour
         }
     }
 
+    // Xử lý chơi lại từ đầu
     public void PlayAgain()
     {
         if (GameManager.Instance != null)
@@ -46,6 +49,7 @@ public class EndGameManager : MonoBehaviour
         SceneManager.LoadScene("MainScene"); // Replace with your Level 1 name
     }
 
+    // Quay về màn hình chính
     public void ReturnToMainMenu()
     {
         if (GameManager.Instance != null)

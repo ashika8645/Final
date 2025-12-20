@@ -7,7 +7,7 @@ public class EnemyShooter : EnemyBase
     public Transform firePoint;
     public float bulletSpeed = 10f;
 
-    // Update facing direction when attacking
+    // Cập nhật hướng quay về phía Player khi tấn công
     protected override void Update()
     {
         base.Update();
@@ -18,7 +18,7 @@ public class EnemyShooter : EnemyBase
         }
     }
 
-    // Instantiate and fire a bullet towards the player
+    // Tạo đạn và bắn về phía Player
     public override void AttackEvent()
     {
         if (bulletPrefab != null && firePoint != null)
@@ -53,7 +53,7 @@ public class EnemyShooter : EnemyBase
         }
     }
 
-    // Draw debug gizmos
+    // Vẽ Gizmos vị trí bắn
     protected override void OnDrawGizmosSelected()
     {
         base.OnDrawGizmosSelected();

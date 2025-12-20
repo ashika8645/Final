@@ -9,7 +9,7 @@ public class PlayerInteraction : MonoBehaviour
 
     private List<IInteractable> interactablesInRange = new List<IInteractable>();
 
-    // Update loop
+    // Tìm vật thể tương tác gần nhất và hiển thị UI
     void Update()
     {
         IInteractable closest = GetClosestInteractable();
@@ -29,7 +29,7 @@ public class PlayerInteraction : MonoBehaviour
         }
     }
 
-    // Trigger Enter
+    // Thêm vào danh sách khi vào vùng Trigger
     void OnTriggerEnter2D(Collider2D collision)
     {
         IInteractable interactable = collision.GetComponent<IInteractable>();
@@ -39,7 +39,7 @@ public class PlayerInteraction : MonoBehaviour
         }
     }
 
-    // Trigger Exit
+    // Xóa khỏi danh sách khi ra khỏi Trigger
     void OnTriggerExit2D(Collider2D collision)
     {
         IInteractable interactable = collision.GetComponent<IInteractable>();
@@ -49,7 +49,7 @@ public class PlayerInteraction : MonoBehaviour
         }
     }
 
-    // Find closest interactable to cursor
+    // Tìm vật thể gần chuột nhất trong danh sách
     IInteractable GetClosestInteractable()
     {
         if (interactablesInRange.Count == 0) return null;

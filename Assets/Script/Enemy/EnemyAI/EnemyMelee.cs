@@ -7,7 +7,7 @@ public class EnemyMelee : EnemyBase
     public float attackRadius = 0.5f;
     public LayerMask playerLayer;
 
-    // Detect and damage player within attack radius
+    // Kiểm tra va chạm và gây sát thương cận chiến
     public override void AttackEvent()
     {
         if (attackPoint == null) return;
@@ -20,7 +20,7 @@ public class EnemyMelee : EnemyBase
         }
     }
 
-    // Draw debug gizmos for attack range
+    // Vẽ Gizmos phạm vi đánh
     protected override void OnDrawGizmosSelected()
     {
         base.OnDrawGizmosSelected();

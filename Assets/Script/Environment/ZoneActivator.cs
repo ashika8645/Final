@@ -6,9 +6,10 @@ public class ZoneActivator : MonoBehaviour
     public bool startInactive = true;
     public string targetTag = "Player";
 
+    // Kiểm tra điều kiện cần thiết và khởi tạo trạng thái
     private void Start()
     {
-        // Require a collider trigger to work
+        // Cần Collider Trigger để hoạt động
         if (GetComponent<Collider2D>() == null)
         {
             Debug.LogWarning("ZoneActivator needs a Collider2D (IsTrigger = True) to work!");
@@ -20,6 +21,7 @@ public class ZoneActivator : MonoBehaviour
         }
     }
 
+    // Kích hoạt khi Player vào vùng
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag(targetTag))
@@ -28,6 +30,7 @@ public class ZoneActivator : MonoBehaviour
         }
     }
 
+    // Tắt khi Player ra khỏi vùng
     private void OnTriggerExit2D(Collider2D collision)
     {
         if (collision.CompareTag(targetTag))
@@ -36,17 +39,16 @@ public class ZoneActivator : MonoBehaviour
         }
     }
 
+    // Bật/Tắt tất cả object con
     void SetChildrenActive(bool isActive)
     {
-        // Loop through all direct children
         foreach (Transform child in transform)
         {
-            // Optional: Don't disable the collider/trigger object itself if it's a child (usually it's on the parent though)
             child.gameObject.SetActive(isActive);
         }
     }
     
-    // Debug visualization of the zone
+    // Vẽ Gizmos debug vùng kích hoạt
     private void OnDrawGizmos()
     {
         Gizmos.color = new Color(0, 1, 0, 0.2f);

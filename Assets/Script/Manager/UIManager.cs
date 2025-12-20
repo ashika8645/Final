@@ -44,7 +44,7 @@ public class UIManager : MonoBehaviour
     private float targetBossHealthFill = 0f;
     public float barSmoothSpeed = 10f;
 
-    // Singleton Init
+    // Khởi tạo Singleton UI
     void Awake()
     {
         if (Instance == null)
@@ -55,7 +55,7 @@ public class UIManager : MonoBehaviour
         else Destroy(gameObject);
     }
 
-    // Setup
+    // Đăng ký sự kiện máu Player
     void Start()
     {
         PlayerHealth playerHealth = Object.FindFirstObjectByType<PlayerHealth>();
@@ -64,7 +64,7 @@ public class UIManager : MonoBehaviour
         if (interactionPanel != null) interactionPanel.SetActive(false);
     }
 
-    // UI Smoothing
+    // Làm mượt các thanh trượt UI
     void Update()
     {
         if (staminaSlider != null)
@@ -79,21 +79,25 @@ public class UIManager : MonoBehaviour
 
     // ---------------- HUD UPDATES ----------------
 
+    // Cập nhật thanh máu Player
     public void UpdateHealthUI(float current, float max)
     {
         targetHealthFill = (max > 0) ? current / max : 0;
     }
 
+    // Cập nhật thanh thể lực
     public void UpdateStamina(float current, float max)
     {
         targetStaminaFill = (max > 0) ? current / max : 0;
     }
 
+    // Hiển thị tiền
     public void UpdateMoney(int amount)
     {
         if (moneyText != null) moneyText.text = amount.ToString("D4");
     }
 
+    // Hiển thị số thẻ
     public void UpdateCards(int amount)
     {
         if (cardText != null) cardText.text = amount.ToString("D4");
@@ -104,6 +108,7 @@ public class UIManager : MonoBehaviour
     private int targetScore = 0;
     private Coroutine scoreCoroutine;
 
+    // Hiển thị điểm số với hiệu ứng chạy số
     public void UpdateScore(int amount)
     {
         targetScore = amount;
@@ -111,6 +116,7 @@ public class UIManager : MonoBehaviour
         scoreCoroutine = StartCoroutine(UpdateScoreRoutine());
     }
 
+    // Coroutine chạy hiệu ứng điểm số
     System.Collections.IEnumerator UpdateScoreRoutine()
     {
         while (currentDisplayedScore < targetScore)
@@ -126,6 +132,7 @@ public class UIManager : MonoBehaviour
 
     // ---------------- WEAPON UI ----------------
 
+    // Cập nhật thanh đạn vũ khí
     public void UpdateAmmo(int slot, float current, float max)
     {
         if (slot >= 0 && slot < weaponSlots.Length && weaponSlots[slot].ammoSlider != null)
@@ -135,6 +142,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // Cập nhật icon vũ khí
     public void UpdateWeaponIcon(int slot, Sprite icon)
     {
         if (slot >= 0 && slot < weaponSlots.Length && weaponSlots[slot].icon != null)
@@ -145,6 +153,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // Đánh dấu slot vũ khí đang chọn
     public void SetActiveSlot(int slot)
     {
         for (int i = 0; i < weaponSlots.Length; i++)
@@ -161,6 +170,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // Ẩn hiện slot vũ khí
     public void SetSlotVisibility(int slot, bool isVisible)
     {
         if (slot >= 0 && slot < weaponSlots.Length && weaponSlots[slot].root != null)
@@ -169,6 +179,7 @@ public class UIManager : MonoBehaviour
 
     // ---------------- MENUS & PANELS ----------------
 
+    // Bật tắt menu tạm dừng
     public void SetPauseMenu(bool isActive)
     {
         if (pauseMenuPanel != null)
@@ -178,18 +189,21 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // Bật tắt thanh máu Boss
     public void SetBossHealthActive(bool isActive)
     {
         if (bossHUDContainer != null) bossHUDContainer.SetActive(isActive);
         else if (bossHealthSlider != null) bossHealthSlider.gameObject.SetActive(isActive);
     }
 
+    // Cập nhật máu Boss
     public void UpdateBossHealth(float current, float max)
     {
         if (bossHealthSlider != null)
             targetBossHealthFill = (max > 0) ? current / max : 0;
     }
 
+    // Hiện gợi ý tương tác
     public void ShowInteractionPrompt(string text)
     {
         if (interactionPanel != null)
@@ -199,6 +213,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // Ẩn gợi ý tương tác
     public void HideInteractionPrompt()
     {
         if (interactionPanel != null) interactionPanel.SetActive(false);
@@ -206,17 +221,20 @@ public class UIManager : MonoBehaviour
 
     // ---------------- LIVES & FADE UI ----------------
 
+    // Cập nhật số mạng
     public void SetLivesText(int value)
     {
         if (livesText != null) livesText.text = $"X {value}";
     }
 
+    // Bật tắt hiển thị mạng
     public void SetLivesHolderActive(bool isActive)
     {
         if (livesHolder != null) livesHolder.SetActive(isActive);
         else if (livesText != null) livesText.gameObject.SetActive(isActive);
     }
 
+    // Hiệu ứng tối dần màn hình
     public void FadeOut(float duration, System.Action onComplete = null)
     {
         if (fadePanel != null)
@@ -227,6 +245,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // Hiệu ứng sáng dần màn hình
     public void FadeIn(float duration, System.Action onComplete = null)
     {
         if (fadePanel != null)
@@ -240,6 +259,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
+    // Coroutine xử lý Fade logic
     System.Collections.IEnumerator FadeRoutine(float start, float end, float duration, System.Action onComplete)
     {
         float timer = 0f;

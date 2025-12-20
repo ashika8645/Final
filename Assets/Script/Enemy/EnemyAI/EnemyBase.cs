@@ -1,4 +1,4 @@
-﻿                                                    using UnityEngine;
+﻿using UnityEngine;
 
 public enum EnemyState { Idle, Patrol, Chase, Attack }
 
@@ -39,11 +39,11 @@ public class EnemyBase : MonoBehaviour
     protected bool isDead = false;
     protected bool isBusy = false;
 
-    // Cached values for optimization
+    
     protected float sqrDetectionRange;
     protected float sqrAttackRange;
 
-    // Initialize stats and references
+    // Khởi tạo chỉ số và tìm Player
     protected virtual void Start()
     {
         TryGetComponent(out rb);
@@ -62,7 +62,7 @@ public class EnemyBase : MonoBehaviour
         }
     }
 
-    // Handle state machine logic
+    // Xử lý Logic AI (State Machine)
     protected virtual void Update()
     {
         if (isDead) return;
@@ -114,7 +114,7 @@ public class EnemyBase : MonoBehaviour
         UpdateAnimation();
     }
 
-    // Execute patrol behavior
+    // Logic kẻ địch đi tuần tra
     protected virtual void PatrolLogic()
     {
         if (patrolTimer > 0)
@@ -137,17 +137,15 @@ public class EnemyBase : MonoBehaviour
         }
     }
 
-    // Execute chase behavior
+    // Logic kẻ địch đuổi theo Player
     protected virtual void ChaseLogic()
     {
-        // Check if player is far enough horizontally to justify flipping
         if (Mathf.Abs(player.position.x - transform.position.x) > 0.2f)
         {
             if (player.position.x > transform.position.x && !isFacingRight) Flip();
             else if (player.position.x < transform.position.x && isFacingRight) Flip();
         }
 
-        // Check for ground ahead before moving
         bool isGroundedAhead = Physics2D.Raycast(groundCheck.position, Vector2.down, checkDistance, groundLayer);
         
         if (isGroundedAhead)
@@ -156,12 +154,11 @@ public class EnemyBase : MonoBehaviour
         }
         else
         {
-            // Stop if edge detected
             rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
         }
     }
 
-    // Handle attack initiation
+    // Kiểm tra và thực hiện tấn công
     protected virtual void AttackLogic(float sqrDistanceToTarget)
     {
         rb.linearVelocity = Vector2.zero;
@@ -172,18 +169,18 @@ public class EnemyBase : MonoBehaviour
         }
     }
 
-    // Trigger attack animation
+    // Kích hoạt Trigger tấn công animation
     public virtual void PerformAttack()
     {
         anim.SetTrigger("Attack");
     }
 
-    // Placeholder for attack event (animation event)
+    // Placeholder sự kiện Animation tấn công
     public virtual void AttackEvent()
     {
     }
 
-    // Apply damage to enemy
+    // Xử lý khi nhận sát thương
     public virtual void TakeDamage(float damage)
     {
         if (isDead) return;
@@ -199,12 +196,11 @@ public class EnemyBase : MonoBehaviour
 
     public event System.Action OnDeath;
 
+    // Gọi sự kiện OnDeath từ class con
     protected void InvokeOnDeath()
     {
         OnDeath?.Invoke();
     }
-
-    // ... existing code ...
 
     [Header("Loot Settings")]
     public GameObject[] lootPrefabs;
@@ -212,13 +208,13 @@ public class EnemyBase : MonoBehaviour
     public bool dropAllLoot = false;
     public float lootDropForce = 3f;
 
-    // Handle enemy death
+    // Xử lý khi kẻ địch chết (Loot, Score, Event)
     protected virtual void Die()
     {
         if (isDead) return;
         isDead = true;
         
-        OnDeath?.Invoke();
+        InvokeOnDeath();
 
         anim.SetTrigger("Die");
         rb.linearVelocity = Vector2.zero;
@@ -239,7 +235,6 @@ public class EnemyBase : MonoBehaviour
             }
         }
 
-        // Loot Drop
         if (lootPrefabs != null && lootPrefabs.Length > 0)
         {
             float randomValue = Random.Range(0f, 100f);
@@ -247,7 +242,6 @@ public class EnemyBase : MonoBehaviour
             {
                 if (dropAllLoot)
                 {
-                    // Drop ALL items
                     foreach (var item in lootPrefabs)
                     {
                         SpawnLootItem(item);
@@ -255,7 +249,6 @@ public class EnemyBase : MonoBehaviour
                 }
                 else
                 {
-                    // Drop random item
                     int randomIndex = Random.Range(0, lootPrefabs.Length);
                     SpawnLootItem(lootPrefabs[randomIndex]);
                 }
@@ -272,6 +265,7 @@ public class EnemyBase : MonoBehaviour
         Destroy(gameObject, 5f);
     }
 
+    // Tạo vật phẩm rơi ra
     protected void SpawnLootItem(GameObject prefab)
     {
         if (prefab == null) return;
@@ -283,37 +277,35 @@ public class EnemyBase : MonoBehaviour
         }
     }
 
-    // Transition to a new state
+    // Chuyển đổi trạng thái AI
     protected void SwitchState(EnemyState newState) => currentState = newState;
 
-    // Flip enemy direction
+    // Đảo chiều sprite
     protected void Flip()
     {
         isFacingRight = !isFacingRight;
         transform.Rotate(0f, 180f, 0f);
     }
 
-    // Update animation parameters
+    // Cập nhật Animation di chuyển
     protected virtual void UpdateAnimation()
     {
         anim.SetBool("IsMoving", Mathf.Abs(rb.linearVelocity.x) > 0.1f);
     }
 
-    // Draw debug gizmos
-    // Check Line of Sight
+    // Kiểm tra tầm nhìn tới Player
     protected bool CanSeePlayer()
     {
         if (player == null) return false;
         Vector2 dir = player.position - transform.position;
         float dist = dir.magnitude;
         
-        // Raycast to Check blocked by Ground/Wall
-        // Note: Assumes walls/ground are in 'groundLayer'
         RaycastHit2D hit = Physics2D.Raycast(transform.position, dir, dist, groundLayer);
         
         return hit.collider == null;
     }
 
+    // Vẽ Gizmos debug
     protected virtual void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
@@ -331,7 +323,6 @@ public class EnemyBase : MonoBehaviour
             Gizmos.DrawLine(wallCheck.position, wallCheck.position + (isFacingRight ? Vector3.right : Vector3.left) * checkDistance);
         }
         
-        // Debug LOS
         if (Application.isPlaying && player != null)
         {
             Gizmos.color = CanSeePlayer() ? Color.green : Color.red;

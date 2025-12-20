@@ -15,7 +15,7 @@ public class WeaponSwitcher : MonoBehaviour
     public GunController CurrentGun { get; private set; }
     public event System.Action<GunController> OnWeaponSwitched;
 
-    // Initialization
+    // Khởi tạo vũ khí mặc định
     void Start()
     {
         if (unlockableGuns != null)
@@ -36,14 +36,14 @@ public class WeaponSwitcher : MonoBehaviour
         EquipWeapon2();
     }
 
-    // Input
+    // Xử lý Input đổi súng
     void Update()
     {
         if (Input.GetKeyDown(KeyCode.Alpha1) && isMainGunUnlocked && weapon1 != null) EquipWeapon1();
         if (Input.GetKeyDown(KeyCode.Alpha2)) EquipWeapon2();
     }
 
-    // Configure Logic
+    // Cấu hình ban đầu cho súng
     void SetupWeapon(GameObject obj, int index, ref GunController refGun)
     {
         if (obj == null) return;
@@ -56,6 +56,7 @@ public class WeaponSwitcher : MonoBehaviour
         }
     }
 
+    // Cập nhật UI vũ khí
     void UpdateUI(int index, GunController gun)
     {
         if (UIManager.Instance != null && gun != null)
@@ -65,7 +66,7 @@ public class WeaponSwitcher : MonoBehaviour
         }
     }
 
-    // Unlock new gun and drop old if exists
+    // Mở khóa súng mới và vứt súng cũ
     public void UnlockWeapon(string gunName)
     {
         GunController newGun = unlockableGuns.Find(g => g.gameObject.name == gunName);
@@ -73,7 +74,6 @@ public class WeaponSwitcher : MonoBehaviour
         {
             if (isMainGunUnlocked && weapon1 != null)
             {
-                // Drop current gun
                 GunController current = unlockableGuns.Find(g => g != null && g.gameObject.activeSelf);
                 if (current != null && current.pickupPrefab != null)
                 {
@@ -83,10 +83,8 @@ public class WeaponSwitcher : MonoBehaviour
                 }
             }
 
-            // Disable all child guns
             foreach (var gun in unlockableGuns) if (gun != null) gun.gameObject.SetActive(false);
 
-            // Enable new gun
             newGun.gameObject.SetActive(true);
             newGun.slotIndex = 0;
             newGun.Initialize();
@@ -98,13 +96,14 @@ public class WeaponSwitcher : MonoBehaviour
         }
     }
 
+    // Đổi súng theo index
     public void EquipWeaponAtIndex(int index)
     {
         if (index == 0) EquipWeapon1();
         else if (index == 1) EquipWeapon2();
     }
 
-    // Switch Handlers
+    // Trang bị vũ khí 1 (Súng chính)
     void EquipWeapon1()
     {
         if (weapon1 == null) return;
@@ -118,6 +117,7 @@ public class WeaponSwitcher : MonoBehaviour
         OnWeaponSwitched?.Invoke(CurrentGun);
     }
 
+    // Trang bị vũ khí 2 (Súng lục)
     void EquipWeapon2()
     {
         if (weapon2 == null) return;

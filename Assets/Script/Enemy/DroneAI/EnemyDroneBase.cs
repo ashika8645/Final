@@ -7,14 +7,14 @@ public class EnemyDroneBase : EnemyBase
     public Transform[] waypoints;
     private int currentWaypointIndex = 0;
 
-    // Initialize with zero gravity
+    // Khởi tạo drone (không trọng lực)
     protected override void Start()
     {
         base.Start();
         rb.gravityScale = 0; 
     }
 
-    // Execute flying patrol logic
+    // Logic bay tuần tra theo điểm
     protected override void PatrolLogic()
     {
         if (waypoints.Length == 0) return;
@@ -31,7 +31,7 @@ public class EnemyDroneBase : EnemyBase
         }
     }
 
-    // Execute flying chase logic
+    // Logic bay đuổi theo Player
     protected override void ChaseLogic()
     {
         Vector2 direction = (player.position - transform.position).normalized;
@@ -39,7 +39,7 @@ public class EnemyDroneBase : EnemyBase
         CheckFlip(direction.x);
     }
 
-    // Flip sprite based on velocity
+    // Đảo chiều sprite dựa trên vận tốc
     protected void CheckFlip(float xVelocity)
     {
         if (Mathf.Abs(xVelocity) > 0.1f)
@@ -49,7 +49,7 @@ public class EnemyDroneBase : EnemyBase
         }
     }
 
-    // Handle drone crash logic
+    // Xử lý Drone rơi và nổ khi chết
     protected override void Die()
     {
         if (isDead) return;
@@ -80,7 +80,6 @@ public class EnemyDroneBase : EnemyBase
             }
         }
 
-        // Loot Drop
         if (lootPrefabs != null && lootPrefabs.Length > 0)
         {
             float randomValue = Random.Range(0f, 100f);

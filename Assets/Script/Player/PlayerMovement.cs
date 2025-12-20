@@ -44,7 +44,7 @@ public class PlayerMovement : MonoBehaviour
     private bool isGrounded;
     private bool isRunning;
 
-    // Initialize components and settings
+    // Khởi tạo và thiết lập vật lý không ma sát
     void Start()
     {
         TryGetComponent(out rb);
@@ -61,7 +61,7 @@ public class PlayerMovement : MonoBehaviour
         rb.sharedMaterial = noFrictionMat;
     }
 
-    // Handle movement input and logic
+    // Xử lý Input di chuyển, chạy, nhảy
     void Update()
     {
         if (Time.timeScale == 0) return;
@@ -140,7 +140,7 @@ public class PlayerMovement : MonoBehaviour
         UpdateAnimation();
     }
 
-    // Apply movement physics
+    // Xử lý vật lý di chuyển (FixedUpdate)
     void FixedUpdate()
     {
         if (!canMove) return;
@@ -166,7 +166,7 @@ public class PlayerMovement : MonoBehaviour
         rb.linearVelocity = new Vector2(xVelocity, rb.linearVelocity.y);
     }
 
-    // Execute jump action
+    // Thực hiện động tác nhảy
     void Jump()
     {
         rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0);
@@ -174,7 +174,7 @@ public class PlayerMovement : MonoBehaviour
         anim.SetTrigger("Jump");
     }
 
-    // Decrease stamina
+    // Tiêu hao thể lực
     void ConsumeStamina(float amount)
     {
         currentStamina -= amount;
@@ -184,7 +184,7 @@ public class PlayerMovement : MonoBehaviour
         UpdateStaminaUI();
     }
 
-    // Regenerate stamina over time
+    // Hồi phục thể lực theo thời gian
     void HandleStaminaRegen()
     {
         if (!isRunning && Time.time >= lastStaminaUseTime + regenDelay)
@@ -198,7 +198,7 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    // Update stamina UI
+    // Cập nhật UI thể lực
     void UpdateStaminaUI()
     {
         if (UIManager.Instance != null)
@@ -207,7 +207,7 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    // Update animator parameters
+    // Cập nhật các biến Animation
     void UpdateAnimation()
     {
         float speed = Mathf.Abs(rb.linearVelocity.x);
@@ -230,7 +230,7 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    // Draw debug gizmos
+    // Vẽ Gizmos debug hướng di chuyển
     void OnDrawGizmosSelected()
     {
         if (groundCheck != null)

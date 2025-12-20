@@ -22,7 +22,7 @@ public class CameraAimController : MonoBehaviour
 
     private bool isAiming;
 
-    // Initialize references and camera size
+    // Khởi tạo camera và reference
     void Start()
     {
         if (playerTransform == null) playerTransform = transform;
@@ -31,7 +31,7 @@ public class CameraAimController : MonoBehaviour
             cmCamera.Lens.OrthographicSize = defaultSize;
     }
 
-    // Handle input and update camera
+    // Cập nhật logic camera mỗi khung hình
     void Update()
     {
         if (Time.timeScale == 0) return;
@@ -43,7 +43,7 @@ public class CameraAimController : MonoBehaviour
         HandlePan();
     }
 
-    // Adjust camera zoom based on aiming state
+    // Xử lý zoom camera khi ngắm
     void HandleZoom()
     {
         if (cmCamera == null) return;
@@ -57,12 +57,11 @@ public class CameraAimController : MonoBehaviour
         );
     }
 
-    // Pan camera towards mouse position when aiming
+    // Xử lý lia camera theo chuột khi ngắm
     void HandlePan()
     {
         if (cameraTarget == null) return;
 
-        // Mặc định luôn có offset theo trục Y
         Vector3 targetLocalPos = new Vector3(0, verticalOffset, 0);
 
         if (isAiming)
@@ -73,10 +72,8 @@ public class CameraAimController : MonoBehaviour
             Vector3 localMousePos = playerTransform.InverseTransformPoint(mousePos);
             localMousePos.z = 0;
 
-            // Tính toán hướng nhìn thêm
             Vector3 lookOffset = Vector3.ClampMagnitude(localMousePos, maxLookDistance);
             
-            // Cộng thêm vào vị trí mặc định (đã có offset)
             targetLocalPos += lookOffset;
         }
 

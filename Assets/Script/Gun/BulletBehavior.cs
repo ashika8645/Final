@@ -30,20 +30,20 @@ public class BulletBehavior : MonoBehaviour
     
     private Collider2D[] hitResults = new Collider2D[10];
 
-    // Initialize rigidbody
+    // Lấy Rigidbody
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
     }
 
-    // Initialize bio and schedule destruction
+    // Hủy sau một thời gian và tìm mục tiêu nếu là đạn đuổi
     void Start()
     {
         Destroy(gameObject, lifeTime);
         if (type == BulletType.Chase) FindNearestTarget();
     }
 
-    // Handle bullet movement logic
+    // Logic di chuyển đạn vật lý
     void FixedUpdate()
     {
         if (type == BulletType.Chase && target != null)
@@ -69,7 +69,7 @@ public class BulletBehavior : MonoBehaviour
         }
     }
 
-    // Locate the nearest valid target
+    // Tìm mục tiêu gần nhất
     void FindNearestTarget()
     {
         int hitCount = 0;
@@ -94,7 +94,7 @@ public class BulletBehavior : MonoBehaviour
         target = nearestTarget;
     }
 
-    // Handle collision events
+    // Xử lý va chạm
     void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Bullet")) return;
@@ -119,7 +119,7 @@ public class BulletBehavior : MonoBehaviour
         }
     }
 
-    // Apply damage to the target
+    // Gây sát thương cho đối tượng
     void DealDamage(GameObject obj)
     {
         if (obj.TryGetComponent(out EnemyBase enemy))
@@ -134,7 +134,7 @@ public class BulletBehavior : MonoBehaviour
         }
     }
 
-    // Handle area of effect damage
+    // Xử lý nổ lan
     void Explode()
     {
         Collider2D[] colliders = Physics2D.OverlapCircleAll(transform.position, blastRadius, targetLayer);
@@ -149,7 +149,7 @@ public class BulletBehavior : MonoBehaviour
         }
     }
 
-    // Destroy the bullet object
+    // Tạo hiệu ứng nổ và hủy đạn
     void DestroyBullet()
     {
         if (explosionEffect != null && type == BulletType.Blast)

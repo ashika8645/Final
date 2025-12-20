@@ -10,14 +10,14 @@ public class DroneBomber : EnemyDroneBase
     public float throwForceHorizontal = 5f;
     public float throwForceVertical = 2f;
 
-    // Trigger base attack behavior
+    // Kích hoạt tấn công ném bom
     public override void PerformAttack()
     {
         rb.linearVelocity = Vector2.zero;
         anim.SetTrigger("Attack");
     }
 
-    // Instantiate and lob bomb towards player
+    // Animation Event: Tạo bom và ném về phía Player
     public override void AttackEvent()
     {
         if (bombPrefab == null || dropPoint == null) return;
@@ -46,7 +46,7 @@ public class DroneBomber : EnemyDroneBase
         }
     }
 
-    // Calculate arc velocity for projectile
+    // Tính toán vận tốc ném theo quỹ đạo parabol
     Vector2 CalculateVelocity(Vector2 origin, Vector2 target, float time, float gravityScale)
     {
         Vector2 distance = target - origin;
@@ -56,7 +56,7 @@ public class DroneBomber : EnemyDroneBase
         return velocity;
     }
 
-    // Draw debug gizmos
+    // Vẽ Gizmos vị trí thả bom
     protected override void OnDrawGizmosSelected()
     {
         base.OnDrawGizmosSelected();

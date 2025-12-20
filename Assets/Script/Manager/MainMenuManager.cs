@@ -8,7 +8,7 @@ public class MainMenuManager : MonoBehaviour
     public GameObject settingsPanel;
     public GameObject loadingPanel;
 
-    // Initialize menu state and apply settings
+    // Khởi tạo trạng thái menu và áp dụng cài đặt
     private void Start()
     {
         ApplySettings();
@@ -18,7 +18,7 @@ public class MainMenuManager : MonoBehaviour
         if (loadingPanel != null) loadingPanel.SetActive(false);
     }
 
-    // Apply saved graphics and resolution settings
+    // Áp dụng cài đặt đồ họa và độ phân giải đã lưu
     private void ApplySettings()
     {
         if (PlayerPrefs.HasKey("GraphicsQuality"))
@@ -35,13 +35,13 @@ public class MainMenuManager : MonoBehaviour
         }
     }
 
-    // Start game loading process
+    // Bắt đầu game
     public void PlayGame()
     {
         StartCoroutine(PlayGameRoutine());
     }
 
-    // Coroutine to play game with delay for loading UI
+    // Coroutine chuyển cảnh vào game với màn hình chờ
     System.Collections.IEnumerator PlayGameRoutine()
     {
         if (loadingPanel != null) 
@@ -55,21 +55,21 @@ public class MainMenuManager : MonoBehaviour
         SceneManager.LoadScene("Map1");
     }
 
-    // Open settings panel
+    // Mở cài đặt
     public void OpenSettings()
     {
         if (menuPanel != null) menuPanel.SetActive(false);
         if (settingsPanel != null) settingsPanel.SetActive(true);
     }
 
-    // Close settings panel and return to menu
+    // Đóng cài đặt và về menu chính
     public void CloseSettings()
     {
         if (settingsPanel != null) settingsPanel.SetActive(false);
         if (menuPanel != null) menuPanel.SetActive(true);
     }
 
-    // Quit the application
+    // Thoát game
     public void QuitGame()
     {
         Debug.Log("Quit Game");

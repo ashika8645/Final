@@ -9,6 +9,7 @@ public class DontDestroy : MonoBehaviour
     public bool isPlayer = false;
     public bool isCanvas = false;
 
+    // Giữ object tồn tại qua các Scene (Singleton Pattern cho Player/UI)
     void Awake()
     {
         if (isPlayer)
@@ -20,7 +21,7 @@ public class DontDestroy : MonoBehaviour
             }
             else
             {
-                Destroy(gameObject); // Prevent duplicate players if main menu is reloaded (future proof)
+                Destroy(gameObject); // Chống trùng lặp khi load lại Main Menu
             }
         }
         else if (isCanvas)
@@ -37,7 +38,7 @@ public class DontDestroy : MonoBehaviour
         }
         else
         {
-            DontDestroyOnLoad(gameObject); // Generic fallback
+            DontDestroyOnLoad(gameObject); // Fallback mặc định
         }
     }
 }

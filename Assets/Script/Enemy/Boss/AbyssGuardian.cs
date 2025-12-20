@@ -31,7 +31,7 @@ public class AbyssGuardian : EnemyBase
     private bool isInvulnerable = false; 
     private float attackStartTime; 
 
-    // Initialization
+    // Khởi tạo Boss và thanh máu
     protected override void Start()
     {
         base.Start();
@@ -45,20 +45,19 @@ public class AbyssGuardian : EnemyBase
         }
     }
 
-    // cleanup
+    // Ẩn thanh máu khi Boss tắt
     private void OnDisable()
     {
         if (UIManager.Instance != null) UIManager.Instance.SetBossHealthActive(false);
     }
 
-    // Logic Loop
+    // Vòng lặp Logic chính của Boss
     protected override void Update()
     {
         if (isDead) return;
 
         if (isAttacking) 
         {
-            // Stuck failsafe
             if (Time.time - attackStartTime > 3.0f) FinishAction();
             return; 
         }
@@ -75,7 +74,7 @@ public class AbyssGuardian : EnemyBase
         if (canMakeDecision) AI_DecisionLogic();
     }
 
-    // Orientation Logic
+    // Cập nhật hướng nhìn theo Player
     void UpdateBlackboard()
     {
         if (player == null || isAttacking) return;
@@ -86,13 +85,13 @@ public class AbyssGuardian : EnemyBase
         }
     }
 
-    // Animation Logic
+    // Cập nhật Animation di chuyển
     void UpdateBossAnimation()
     {
         anim.SetBool("IsMoving", rb.linearVelocity.sqrMagnitude > 0.1f);
     }
 
-    // Combat Decision
+    // Quyết định hành động dựa trên khoảng cách
     void AI_DecisionLogic()
     {
         float dist = Vector2.Distance(transform.position, player.position);
@@ -107,7 +106,7 @@ public class AbyssGuardian : EnemyBase
         else ChaseLogic(); 
     }
 
-    // Enrage Logic
+    // Thực hiện chiêu đặc biệt (Hóa điên)
     void PerformSpecialMove()
     {
         isAttacking = true; 
@@ -122,7 +121,7 @@ public class AbyssGuardian : EnemyBase
         if (UIManager.Instance != null) UIManager.Instance.UpdateBossHealth(currentHealth, maxHealth);
     }
 
-    // Attacks
+    // Thực hiện tấn công cận chiến
     void EngageMelee()
     {
         isAttacking = true;
@@ -131,6 +130,7 @@ public class AbyssGuardian : EnemyBase
         anim.SetTrigger("AttackMelee");
     }
 
+    // Thực hiện tấn công tầm xa
     void EngageRanged()
     {
         isAttacking = true;
@@ -140,7 +140,7 @@ public class AbyssGuardian : EnemyBase
         anim.SetTrigger("AttackRange");
     }
 
-    // Animation Events
+    // Gây sát thương diện rộng (Animation Event)
     public void DealAOEDamage()
     {
         if (specialVFX != null) Instantiate(specialVFX, transform.position, Quaternion.identity);
@@ -152,6 +152,7 @@ public class AbyssGuardian : EnemyBase
         }
     }
 
+    // Kích hoạt vùng sát thương cận chiến (Animation Event)
     public void EnableHitbox()
     {
         Collider2D hit = Physics2D.OverlapCircle(meleeAttackPoint.position, meleeAttackRadius, LayerMask.GetMask("Player"));
@@ -159,6 +160,7 @@ public class AbyssGuardian : EnemyBase
             h.TakeDamage(damage, transform.position);
     }
 
+    // Bắn đạn (Animation Event)
     public void ShootProjectile()
     {
         SoundManager.PlaySoundRandom(SoundType.Shoot, 0.9f, 1.1f);
@@ -168,7 +170,7 @@ public class AbyssGuardian : EnemyBase
         else FireShotgun();
     }
 
-    // Coroutines
+    // Coroutine bắn loạt 3 viên
     System.Collections.IEnumerator FireBurstRoutine()
     {
         for (int i = 0; i < 3; i++)
@@ -178,6 +180,7 @@ public class AbyssGuardian : EnemyBase
         }
     }
 
+    // Bắn chùm đạn tỏa ra
     void FireShotgun()
     {
         Vector2 center = GetDirectionToPlayer();
@@ -186,13 +189,12 @@ public class AbyssGuardian : EnemyBase
         CreateBullet(ApplySpread(center, -15f)); 
     }
 
-    // Shooting Direction Helper
+    // Lấy hướng bắn về phía Player
     Vector2 GetDirectionToPlayer()
     {
         if (player != null)
         {
             Vector2 dir = (player.position - firePoint.position).normalized;
-            // Fix: Clamp shooting to facing direction
             if (isFacingRight && dir.x < 0) return Vector2.right;
             if (!isFacingRight && dir.x > 0) return Vector2.left;
             return dir;
@@ -200,8 +202,10 @@ public class AbyssGuardian : EnemyBase
          return isFacingRight ? Vector2.right : Vector2.left;
     }
 
+    // Tính toán góc lệch đạn
     Vector2 ApplySpread(Vector2 dir, float angle) => Quaternion.Euler(0, 0, angle) * dir;
 
+    // Tạo viên đạn và gán thông số
     void CreateBullet(Vector2 dir)
     {
         if (projectilePrefab == null || firePoint == null) return;
@@ -220,7 +224,7 @@ public class AbyssGuardian : EnemyBase
         if (b.TryGetComponent(out Rigidbody2D r)) r.linearVelocity = dir * bulletSpeed;
     }
 
-    // Reset Action
+    // Kết thúc hành động tấn công
     public void FinishAction()
     {
         isAttacking = false;
@@ -229,7 +233,7 @@ public class AbyssGuardian : EnemyBase
         rb.linearVelocity = Vector2.zero;
     }
     
-    // Damage Override
+    // Nhận sát thương (có kiểm tra bất tử)
     public override void TakeDamage(float damage)
     {
         if (isInvulnerable) return; 
@@ -237,7 +241,7 @@ public class AbyssGuardian : EnemyBase
         if (UIManager.Instance != null) UIManager.Instance.UpdateBossHealth(currentHealth, maxHealth);
     }
 
-    // Debug
+    // Vẽ Gizmos debug
     protected override void OnDrawGizmosSelected()
     {
         base.OnDrawGizmosSelected();

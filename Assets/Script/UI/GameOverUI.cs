@@ -17,11 +17,11 @@ public class GameOverUI : MonoBehaviour
     [Header("Settings")]
     public string mainMenuScene = "MainMenu";
 
+    // Cập nhật thống kê và gán sự kiện Button khi bật UI
     void OnEnable()
     {
         if (GameManager.Instance != null)
         {
-            // Update Stats
             if (killsText != null) 
                 killsText.text = $"Enemies Defeated: {GameManager.Instance.enemiesKilled}";
             
@@ -32,12 +32,11 @@ public class GameOverUI : MonoBehaviour
             {
                 float t = GameManager.Instance.playTime;
                 string minutes = ((int)t / 60).ToString("00");
-                string seconds = (t % 60).ToString("00.00"); // Show decimals for precision feeling
+                string seconds = (t % 60).ToString("00.00"); 
                 playTimeText.text = $"Time: {minutes}:{seconds}";
             }
         }
 
-        // Add Listeners
         if (restartButton != null)
         {
             restartButton.onClick.RemoveAllListeners();
@@ -51,12 +50,9 @@ public class GameOverUI : MonoBehaviour
         }
     }
 
+    // Xử lý nút Chơi lại
     void OnRestartClicked()
     {
-        // For now, reload scene 0 (or setup a specific logic to reset game manager stats)
-        // If we want to truly restart, we might need to reset GameManager stats
-        // But for "Try Again" on a level, we might just load the level again?
-        // Let's assume full restart for now:
         if (GameManager.Instance != null)
         {
             GameManager.Instance.currentLives = GameManager.Instance.maxLives;
@@ -65,20 +61,19 @@ public class GameOverUI : MonoBehaviour
             GameManager.Instance.enemiesKilled = 0;
         }
         
-        // Load first level (Index 1 usually, MainMenu is 0)
+        // Load lại màn chơi đầu tiên (Index 1)
         SceneManager.LoadScene(1); 
     }
 
+    // Xử lý nút về Menu chính
     void OnMenuClicked()
     {
         if (GameManager.Instance != null)
         {
-            // Destroy persistent objects when going back to menu 
-            // to allow clean state when starting fresh game
+            // Hủy các object persistent để reset trạng thái sạch
             Destroy(GameManager.Instance.gameObject);
             if (UIManager.Instance != null) Destroy(UIManager.Instance.gameObject);
             
-            // Find Player and destroy too if it exists
             GameObject player = GameObject.FindGameObjectWithTag("Player");
             if (player != null) Destroy(player);
         }

@@ -12,14 +12,14 @@ public class PlayerAim : MonoBehaviour
     private Vector3 handGunInitScale;
     private Vector3 mainGunInitScale;
 
-    // Initialize initial scales for flipping
+    // Lưu scale ban đầu để đảo chiều
     void Start()
     {
         if (handGunPivot != null) handGunInitScale = handGunPivot.localScale;
         if (mainGunPivot != null) mainGunInitScale = mainGunPivot.localScale;
     }
 
-    // Handle aim rotation based on mouse position
+    // Xoay súng và Player theo chuột
     void Update()
     {
         if (Time.timeScale == 0) return;
@@ -47,7 +47,7 @@ public class PlayerAim : MonoBehaviour
         }
     }
 
-    // Rotate and flip gun pivot towards target
+    // Xoay pivot và lật Y nếu cần để súng không bị ngược
     void RotateAndFlipPivot(Transform pivot, Vector3 targetPos, Vector3 initialScale, bool isLeft)
     {
         Vector3 dir = targetPos - pivot.position;

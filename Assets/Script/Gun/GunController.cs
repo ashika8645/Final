@@ -32,7 +32,7 @@ public class GunController : MonoBehaviour
     
     [Header("UI Settings")]
     public Sprite weaponIcon; 
-    public GameObject pickupPrefab; // Prefab to spawn when dropped
+    public GameObject pickupPrefab; 
 
     [Header("Bullet Types")]
     public GameObject[] bulletPrefabs;
@@ -48,14 +48,14 @@ public class GunController : MonoBehaviour
     private bool isReloading = false;
     private bool isShooting = false;
 
-    // Get current ammo count safely
+    // Lấy số đạn hiện tại (an toàn)
     public float GetCurrentAmmo()
     {
         EnsureInitialized();
         return (float)currentAmmo;
     }
 
-    // Initialize weapon state/components
+    // Khởi tạo icon và state
     public void Initialize()
     {
         EnsureInitialized();
@@ -78,7 +78,7 @@ public class GunController : MonoBehaviour
         }
     }
 
-    // Ensure ammo is set correctly
+    // Đảm bảo số đạn hợp lệ
     private void EnsureInitialized()
     {
         if (currentAmmo == -1)
@@ -87,7 +87,7 @@ public class GunController : MonoBehaviour
         }
     }
 
-    // Update UI with current ammo
+    // Gửi sự kiện cập nhật UI đạn
     public void TriggerAmmoEvent(float ammoOverride = -1)
     {
          EnsureInitialized();
@@ -99,13 +99,13 @@ public class GunController : MonoBehaviour
          }
     }
 
-    // Initialize weapon
+    // Khởi tạo vũ khí
     void Awake()
     {
         Initialize();
     }
 
-    // Reset state and update UI when enabled
+    // Reset lại trạng thái khi được bật
     void OnEnable()
     {
         isReloading = false;
@@ -113,16 +113,14 @@ public class GunController : MonoBehaviour
         TriggerAmmoEvent();
     }
     
-    // Initialize UI on start
+    // Cập nhật UI lúc đầu
     void Start() { TriggerAmmoEvent(); }
 
-    // Handle shooting and reloading input
+    // Xử lý Input bắn và nạp đạn
     void Update()
     {
         if (Time.timeScale == 0) return;
         if (isReloading) return;
-
-
 
         if (Input.GetKeyDown(KeyCode.R) && currentAmmo < magazineSize)
         {
@@ -140,7 +138,7 @@ public class GunController : MonoBehaviour
         HandleInput();
     }
 
-    // Process fire input based on fire type
+    // Xử lý kiểu bắn (Check chuột)
     void HandleInput()
     {
         if (fireType == FireType.Auto) isShooting = Input.GetMouseButton(0);
@@ -154,7 +152,7 @@ public class GunController : MonoBehaviour
         }
     }
 
-    // Execute shooting logic
+    // Logic bắn đạn chính
     void Shoot()
     {
         if (currentAmmo <= 0) return;
@@ -193,7 +191,7 @@ public class GunController : MonoBehaviour
         }
     }
 
-    // Instantiate and launch a bullet
+    // Tạo viên đạn và bắn đi
     void CreateBullet(Quaternion rotation)
     {
         if (bulletPrefabs.Length == 0) return;
@@ -205,7 +203,7 @@ public class GunController : MonoBehaviour
         }
     }
 
-    // Coroutine for burst fire mode
+    // Coroutine bắn loạt (Burst)
     IEnumerator ShootBurst()
     {
         nextFireTime = Time.time + fireRate + (burstCount * burstDelay);
@@ -220,7 +218,7 @@ public class GunController : MonoBehaviour
         }
     }
 
-    // Coroutine for reloading weapon
+    // Coroutine nạp đạn
     IEnumerator Reload()
     {
         isReloading = true;
@@ -242,6 +240,4 @@ public class GunController : MonoBehaviour
         TriggerAmmoEvent(); 
         isReloading = false;
     }
-
-
 }

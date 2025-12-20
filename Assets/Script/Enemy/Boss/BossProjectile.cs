@@ -8,7 +8,7 @@ public class BossProjectile : MonoBehaviour
 
     private Rigidbody2D rb;
 
-    // Initialize velocity and lifetime
+    // Bay thẳng và tự hủy sau thời gian
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -16,7 +16,7 @@ public class BossProjectile : MonoBehaviour
         Destroy(gameObject, lifeTime);
     }
 
-    // Handle collision with player or ground
+    // Va chạm với Player hoặc đất thì hủy
     void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag("Player"))

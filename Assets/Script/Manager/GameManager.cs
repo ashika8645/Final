@@ -21,7 +21,7 @@ public class GameManager : MonoBehaviour
     [Header("Level Navigation")]
     public string targetSpawnTag = ""; // Tag of the spawn point in the next scene
 
-    // Singleton Init
+    // Khởi tạo Singleton và giữ lại khi chuyển cảnh
     void Awake()
     {
         if (Instance == null)
@@ -33,29 +33,31 @@ public class GameManager : MonoBehaviour
         else Destroy(gameObject);
     }
 
-    // Subscribe to scene events
+    // Đăng ký sự kiện load scene
     void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
+    // Hủy đăng ký sự kiện load scene
     void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
+    // Cập nhật thời gian chơi
     void Update()
     {
         playTime += Time.deltaTime;
     }
 
-    // Initialize UI
+    // Khởi tạo UI ban đầu
     private void Start()
     {
         UpdateResourcesUI();
     }
 
-    // Handle Scene Load -> Reposition Player
+    // Xử lý khi load xong Scene (Di chuyển Player, reset state)
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         // Check for EndScene
@@ -65,8 +67,6 @@ public class GameManager : MonoBehaviour
             GameObject pObj = GameObject.FindGameObjectWithTag("Player");
             if (pObj != null && pObj.GetComponent<PersistentObject>()) Destroy(pObj);
             
-            // Note: MainCamera might also be persistent, usually handled by PersistentObject too.
-            // We can search by type
             PersistentObject[] persistents = Object.FindObjectsByType<PersistentObject>(FindObjectsSortMode.None);
             foreach (var obj in persistents)
             {
@@ -79,7 +79,6 @@ public class GameManager : MonoBehaviour
             // Destroy UIManager/Canvas
             if (UIManager.Instance != null) Destroy(UIManager.Instance.gameObject);
             
-            // Hide Cursor just in case, logic in EndGameManager will handle showing it
             return;
         }
 
@@ -128,6 +127,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // Bảo vệ Player tạm thời khỏi kẻ địch
     System.Collections.IEnumerator ProtectPlayerRoutine(GameObject player)
     {
         player.tag = "Untagged"; // Hide from Enemies
@@ -135,7 +135,7 @@ public class GameManager : MonoBehaviour
         if (player != null) player.tag = "Player"; // Restore
     }
 
-    // Decrement life checking game over
+    // Trừ mạng và kiểm tra Game Over
     public bool LoseLife()
     {
         currentLives--;
@@ -143,31 +143,34 @@ public class GameManager : MonoBehaviour
         return currentLives > 0;
     }
 
-    // Resource Management methods
+    // Thêm tiền
     public void AddMoney(int amount)
     {
         currentMoney += amount;
         UpdateResourcesUI();
     }
 
+    // Thêm thẻ bài
     public void AddCard(int amount)
     {
         currentCards += amount;
         UpdateResourcesUI();
     }
 
+    // Thêm điểm số
     public void AddScore(int amount)
     {
         currentScore += amount;
         UpdateResourcesUI();
     }
 
+    // Tăng số kẻ địch đã diệt
     public void AddKill()
     {
         enemiesKilled++;
     }
 
-    // Reset Game Stats and Objects
+    // Đặt lại toàn bộ game để chơi lại
     public void ResetGame()
     {
         currentMoney = 0;
@@ -179,19 +182,17 @@ public class GameManager : MonoBehaviour
         
         UpdateResourcesUI();
 
-        // Destroy Persistent Objects (Player, Camera, UI) so they are recreated fresh in the new scene
         PersistentObject[] objs = Object.FindObjectsByType<PersistentObject>(FindObjectsSortMode.None);
         foreach (var obj in objs)
         {
             Destroy(obj.gameObject);
         }
         
-        // Also destroy this GameManager and UIManager instance to reset singleton state completely
         if (UIManager.Instance != null) Destroy(UIManager.Instance.gameObject);
         Destroy(gameObject);
     }
 
-    // Sync UI
+    // Cập nhật hiển thị tài nguyên lên UI
     private void UpdateResourcesUI()
     {
         if (UIManager.Instance != null)

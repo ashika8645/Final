@@ -21,13 +21,13 @@ public class EnemyCharger : EnemyBase
 
     private bool isCharging = false;
 
-    // Start charge sequence
+    // Bắt đầu quy trình húc
     public override void PerformAttack()
     {
         StartCoroutine(ChargeRoutine());
     }
 
-    // AI routine for charge attack phases
+    // Coroutine xử lý các giai đoạn húc: Cảnh báo -> Húc -> Choáng/Hồi phục
     IEnumerator ChargeRoutine()
     {
         isBusy = true;
@@ -88,7 +88,7 @@ public class EnemyCharger : EnemyBase
         }
     }
 
-    // Check for collision during charge
+    // Kiểm tra va chạm khi húc
     bool CheckImpact()
     {
         Vector2 direction = isFacingRight ? Vector2.right : Vector2.left;
@@ -129,7 +129,7 @@ public class EnemyCharger : EnemyBase
         return false;
     }
 
-    // Check for ledges to avoid falling
+    // Kiểm tra mép vực để dừng lại
     bool CheckLedge()
     {
         if (groundCheck == null) return false;
@@ -137,7 +137,7 @@ public class EnemyCharger : EnemyBase
         return hit.collider == null;
     }
 
-    // Handle stun state after impact or near ledge
+    // Trạng thái bị choáng khi va chạm
     IEnumerator StunRoutine()
     {
         isCharging = false;
@@ -152,7 +152,7 @@ public class EnemyCharger : EnemyBase
         }
     }
 
-    // Recover from stun/charge
+    // Hồi phục sau khi húc xong
     IEnumerator RecoverRoutine()
     {
         isCharging = false;
@@ -167,7 +167,7 @@ public class EnemyCharger : EnemyBase
         }
     }
 
-    // Reset busy status to resume normal AI
+    // Reset thái bận rộn để tiếp tục AI
     void ResetBusy()
     {
         isBusy = false;
@@ -176,7 +176,7 @@ public class EnemyCharger : EnemyBase
         SwitchState(EnemyState.Chase);
     }
 
-    // Handle death and stop routines
+    // Dừng coroutine khi chết
     protected override void Die()
     {
         StopAllCoroutines();
@@ -197,7 +197,7 @@ public class EnemyCharger : EnemyBase
         base.Die();
     }
 
-    // Draw debug gizmos
+    // Vẽ Gizmos vùng va chạm
     protected override void OnDrawGizmosSelected()
     {
         base.OnDrawGizmosSelected();

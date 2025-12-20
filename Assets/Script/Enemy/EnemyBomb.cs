@@ -15,13 +15,13 @@ public class EnemyBomb : MonoBehaviour
     private bool hasExploded = false;
     private int bounceCount = 0;
 
-    // Schedule explosion timer
+    // Hẹn giờ nổ
     void Start()
     {
         Invoke(nameof(Explode), timeToExplode);
     }
 
-    // Handle collision logic
+    // Xử lý nổ khi va chạm Player hoặc nảy 2 lần
     void OnCollisionEnter2D(Collision2D collision)
     {
         if (hasExploded) return;
@@ -42,7 +42,7 @@ public class EnemyBomb : MonoBehaviour
         }
     }
 
-    // Trigger explosion damage
+    // Gây sát thương nổ diện rộng
     void Explode()
     {
         hasExploded = true;
@@ -63,7 +63,7 @@ public class EnemyBomb : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // Draw debug gizmos
+    // Vẽ Gizmos phạm vi nổ
     void OnDrawGizmos()
     {
         Gizmos.color = Color.red;

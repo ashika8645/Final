@@ -10,13 +10,13 @@ public class DroneKamikaze : EnemyDroneBase
 
     private bool isAttacking = false;
 
-    // Trigger self-destruct attack
+    // Kích hoạt tấn công cảm tử
     public override void PerformAttack()
     {
         StartCoroutine(KamikazeRoutine());
     }
 
-    // AI routine for dash attack and self-destruct
+    // Coroutine thực hiện lao tới và tự nổ
     IEnumerator KamikazeRoutine()
     {
         isBusy = true;
@@ -25,7 +25,6 @@ public class DroneKamikaze : EnemyDroneBase
         
         anim.SetTrigger("Warning");
         
-        // Track player rotation during warning phase
         float warningTimer = 0f;
         while (warningTimer < 1.0f)
         {
@@ -48,7 +47,6 @@ public class DroneKamikaze : EnemyDroneBase
             timer += Time.deltaTime;
             rb.linearVelocity = dashDir * dashSpeed;
 
-            // Manual collision check to prevent tunneling
             if (player != null && Vector2.Distance(transform.position, player.position) < 1.0f)
             {
                 SelfDestruct();
@@ -61,7 +59,7 @@ public class DroneKamikaze : EnemyDroneBase
         SelfDestruct(); 
     }
 
-    // Trigger explosion on collision
+    // Xử lý va chạm Trigger khi đang lao tới
     void OnTriggerEnter2D(Collider2D other)
     {
         if (isAttacking)
@@ -73,7 +71,7 @@ public class DroneKamikaze : EnemyDroneBase
         }
     }
 
-    // Handle physical collisions as well
+    // Xử lý va chạm vật lý khi đang lao tới
     void OnCollisionEnter2D(Collision2D collision)
     {
         if (isAttacking)
@@ -85,7 +83,7 @@ public class DroneKamikaze : EnemyDroneBase
         }
     }
 
-    // Inflict AoE damage and destroy self
+    // Tự hủy và gây sát thương diện rộng
     void SelfDestruct()
     {
         if (explosionEffect != null)

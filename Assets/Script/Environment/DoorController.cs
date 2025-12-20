@@ -18,17 +18,17 @@ public class DoorController : MonoBehaviour, IInteractable
     public string enterMessage = "Press F to Enter";
 
     [Header("Animation Settings")]
-    public Transform doorVisual; // The moving part of the door
-    public Vector2 slideOffset = new Vector2(3f, 0f); // Direction and distance (3f right by default)
+    public Transform doorVisual; // Phần cửa di chuyển
+    public Vector2 slideOffset = new Vector2(3f, 0f); // Hướng và khoảng cách mở
     public float movementSpeed = 2f;
 
     private bool isAnimating = false;
-
     private bool isSystemLocked = false;
 
+    // Trả về text nhắc nhở tương tác
     public string GetInteractionPrompt()
     {
-        if (isAnimating) return ""; // No prompt while moving
+        if (isAnimating) return ""; // Không hiện khi đang chạy animation
         if (isSystemLocked) return "Locked by Security System";
         
         if (isOpen) return enterMessage;
@@ -38,6 +38,7 @@ public class DoorController : MonoBehaviour, IInteractable
         return "Press F to Open";
     }
 
+    // Xử lý tương tác của người chơi
     public void Interact(GameObject interactor)
     {
         if (isAnimating || isSystemLocked) return;
@@ -52,6 +53,7 @@ public class DoorController : MonoBehaviour, IInteractable
         }
     }
 
+    // Đóng cửa
     public void CloseDoor()
     {
         if (isOpen && !isAnimating)
@@ -60,19 +62,18 @@ public class DoorController : MonoBehaviour, IInteractable
         }
     }
 
+    // Khóa cửa bởi hệ thống (Boss/Event)
     public void SetSystemLock(bool locked)
     {
         isSystemLocked = locked;
     }
 
+    // Coroutine đóng cửa
     System.Collections.IEnumerator CloseDoorAnimation()
     {
         isAnimating = true;
         
         Vector3 currentPos = doorVisual != null ? doorVisual.localPosition : Vector3.zero;
-        // Giả sử vị trí ban đầu là targetPos - offset (vì Open là + offset)
-        // Tuy nhiên tốt hơn là lưu startPos ban đầu.
-        // Để đơn giản, ta sẽ trừ offset đi từ vị trí hiện tại (nếu đang mở thì nó đang ở vị trí + offset)
         Vector3 targetPos = currentPos - (Vector3)slideOffset;
 
         if (doorVisual != null)
@@ -91,6 +92,7 @@ public class DoorController : MonoBehaviour, IInteractable
         isAnimating = false;
     }
 
+    // Mở cửa cưỡng bức (không cần chìa)
     public void ForceOpen()
     {
         if (!isOpen && !isAnimating)
@@ -99,19 +101,20 @@ public class DoorController : MonoBehaviour, IInteractable
         }
     }
 
+    // Kiểm tra và mở cửa
     void TryOpenDoor()
     {
         if (requiresKey)
         {
             if (GameManager.Instance != null && GameManager.Instance.currentCards >= cardCost)
             {
-                GameManager.Instance.AddCard(-cardCost); // Deduct card
+                GameManager.Instance.AddCard(-cardCost); // Trừ thẻ
                 StartCoroutine(OpenDoorAnimation());
-                if (UIManager.Instance != null) UIManager.Instance.ShowInteractionPrompt(enterMessage); // Update prompt immediately
+                if (UIManager.Instance != null) UIManager.Instance.ShowInteractionPrompt(enterMessage); // Cập nhật text ngay
             }
             else
             {
-                // Show "LOCKED" feedback
+                // Thông báo thiếu thẻ
                 Debug.Log("Not enough cards!");
                 if (UIManager.Instance != null) UIManager.Instance.ShowInteractionPrompt("Need Key Card!");
             }
@@ -122,13 +125,11 @@ public class DoorController : MonoBehaviour, IInteractable
         }
     }
 
+    // Coroutine mở cửa
     System.Collections.IEnumerator OpenDoorAnimation()
     {
         isAnimating = true;
         
-        // Play Sound
-        //SoundManager.PlaySoundRandom(SoundType.Button, 1f, 1f); // Using Button sound as placeholder
-
         Vector3 startPos = doorVisual != null ? doorVisual.localPosition : Vector3.zero;
         Vector3 targetPos = startPos + (Vector3)slideOffset;
 
@@ -148,6 +149,7 @@ public class DoorController : MonoBehaviour, IInteractable
         isAnimating = false;
     }
 
+    // Chuyển cảnh khi qua cửa
     void EnterDoor()
     {
         if (string.IsNullOrEmpty(sceneToLoad))
@@ -159,15 +161,14 @@ public class DoorController : MonoBehaviour, IInteractable
         StartCoroutine(TransitionSequence());
     }
 
+    // Coroutine chuyển cảnh mượt mà
     System.Collections.IEnumerator TransitionSequence()
     {
-        // Set Spawn Tag for next scene
+        // Set Spawn Tag cho scene tiếp theo
         if (GameManager.Instance != null)
         {
             GameManager.Instance.targetSpawnTag = spawnTagInNextScene;
         }
-
-        // Freeze Player? Optional
         
         // Fade Out UI
         if (UIManager.Instance != null)
