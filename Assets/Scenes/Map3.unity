@@ -4614,6 +4614,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Shooter_Enemy (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 8375214337911919262, guid: 8bc09595a47ed2742b0e1882b60e9a6f, type: 3}
+      propertyPath: dropChance
+      value: 100
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -5040,6 +5044,10 @@ PrefabInstance:
     - target: {fileID: 1548900519914905154, guid: 376409758329a5540b56be7f652db5a8, type: 3}
       propertyPath: m_Name
       value: 'Melee_Enemy '
+      objectReference: {fileID: 0}
+    - target: {fileID: 7526302862606898134, guid: 376409758329a5540b56be7f652db5a8, type: 3}
+      propertyPath: dropChance
+      value: 100
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

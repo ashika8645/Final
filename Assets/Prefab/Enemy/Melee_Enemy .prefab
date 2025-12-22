@@ -132,7 +132,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyMelee
   maxHealth: 100
-  armor: 50
+  armor: 25
   damage: 10
   moveSpeed: 5
   chaseSpeed: 7

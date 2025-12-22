@@ -208,8 +208,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2724798b508a1444186d07843bbc49a7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AbyssGuardian
-  maxHealth: 150
-  armor: 70
+  maxHealth: 200
+  armor: 50
   damage: 30
   moveSpeed: 3
   chaseSpeed: 5

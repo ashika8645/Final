@@ -134,7 +134,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BulletBehavior
   type: 2
   targetTag: Enemy
-  damage: 30
+  damage: 45
   lifeTime: 3
   chaseSpeed: 15
   rotateSpeed: 200
