@@ -4,37 +4,79 @@ public class PlayerCombat : MonoBehaviour
 {
     [Header("Bomb Settings")]
     public GameObject bombPrefab;
-    public Transform throwPoint; // Điểm ném bom
+    public Transform throwPoint;
     public float throwForce = 10f;
-    public float throwCooldown = 1f;
-    public float rotationSpeed = 10f; // Tốc độ xoay
+    public float rotationSpeed = 10f;
 
-    private float lastThrowTime;
+    [Header("Cooldown Settings")]
+    public int maxBombs = 3;
+    public float bombCooldown = 7f;
+    
+    private int currentBombs;
+    private float rechargeTimer;
 
-    // Kiểm tra Input ném bom
+    // Khởi tạo số lượng bomb
+    void Start()
+    {
+        currentBombs = maxBombs;
+        UpdateUI();
+    }
+
+    // Cập nhật logic ném bomb và hồi phục
     void Update()
     {
         if (Time.timeScale == 0) return;
 
+        HandleRecharge();
+
         if (Input.GetKeyDown(KeyCode.Q))
         {
-            if (Time.time >= lastThrowTime + throwCooldown)
+            if (currentBombs > 0)
             {
                 ThrowBomb();
+                currentBombs--;
+                
+                if (currentBombs == maxBombs - 1)
+                {
+                    rechargeTimer = 0f;
+                }
+                
+                UpdateUI();
             }
         }
     }
 
-    // Thực hiện logic ném bom
+    // Xử lý hồi phục bomb theo thời gian
+    void HandleRecharge()
+    {
+        if (currentBombs < maxBombs)
+        {
+            rechargeTimer += Time.deltaTime;
+            UpdateUI();
+
+            if (rechargeTimer >= bombCooldown)
+            {
+                currentBombs++;
+                rechargeTimer = 0f;
+                UpdateUI();
+            }
+        }
+    }
+
+    // Cập nhật giao diện bomb
+    void UpdateUI()
+    {
+        if (UIManager.Instance != null)
+        {
+            float progress = (currentBombs < maxBombs) ? (rechargeTimer / bombCooldown) : 1f;
+            UIManager.Instance.UpdateBombUI(currentBombs, progress);
+        }
+    }
+
+    // Thực hiện hành động ném bomb
     void ThrowBomb()
     {
-        if (bombPrefab == null)
-        {
-            Debug.LogWarning("Chưa gán Bomb Prefab!");
-            return;
-        }
-
-        lastThrowTime = Time.time;
+        if (bombPrefab == null) return;
 
         Vector3 spawnPos = transform.position;
         if (throwPoint != null) spawnPos = throwPoint.position;

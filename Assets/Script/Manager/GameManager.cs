@@ -19,9 +19,9 @@ public class GameManager : MonoBehaviour
     public int currentLives;
 
     [Header("Level Navigation")]
-    public string targetSpawnTag = ""; // Tag of the spawn point in the next scene
+    public string targetSpawnTag = "";
 
-    // Khởi tạo Singleton và giữ lại khi chuyển cảnh
+    // Khởi tạo Singleton và thiết lập DontDestroyOnLoad
     void Awake()
     {
         if (Instance == null)
@@ -33,13 +33,13 @@ public class GameManager : MonoBehaviour
         else Destroy(gameObject);
     }
 
-    // Đăng ký sự kiện load scene
+    // Đăng ký nhận sự kiện load scene
     void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
-    // Hủy đăng ký sự kiện load scene
+    // Hủy đăng ký sự kiện
     void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
@@ -51,19 +51,17 @@ public class GameManager : MonoBehaviour
         playTime += Time.deltaTime;
     }
 
-    // Khởi tạo UI ban đầu
+    // Khởi tạo UI
     private void Start()
     {
         UpdateResourcesUI();
     }
 
-    // Xử lý khi load xong Scene (Di chuyển Player, reset state)
+    // Xử lý các logic sau khi load scene
     void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // Check for EndScene
         if (scene.name == "EndScene")
         {
-            // Destroy Persistent Player and Camera
             GameObject pObj = GameObject.FindGameObjectWithTag("Player");
             if (pObj != null && pObj.GetComponent<PersistentObject>()) Destroy(pObj);
             
@@ -76,7 +74,6 @@ public class GameManager : MonoBehaviour
                 }
             }
 
-            // Destroy UIManager/Canvas
             if (UIManager.Instance != null) Destroy(UIManager.Instance.gameObject);
             
             return;
@@ -89,7 +86,6 @@ public class GameManager : MonoBehaviour
 
         if (!string.IsNullOrEmpty(targetSpawnTag))
         {
-            // Find SpawnPoint by script
             SpawnPoint[] spawns = Object.FindObjectsByType<SpawnPoint>(FindObjectsSortMode.None);
             SpawnPoint targetSpawn = null;
 
@@ -102,7 +98,6 @@ public class GameManager : MonoBehaviour
                 }
             }
 
-            // Fallback to Tag if script not found (backward compatibility)
             GameObject spawnObj = targetSpawn != null ? targetSpawn.gameObject : GameObject.FindGameObjectWithTag(targetSpawnTag);
             
             if (spawnObj == null && targetSpawn == null)
@@ -116,26 +111,24 @@ public class GameManager : MonoBehaviour
                 if (player != null)
                 {
                     player.transform.position = spawnObj.transform.position;
-                    // Reset velocity/state if needed
                     Rigidbody2D rb = player.GetComponent<Rigidbody2D>();
                     if (rb != null) rb.linearVelocity = Vector2.zero;
                     
-                    // PROTECTION: Hide Tag temporarily
                     StartCoroutine(ProtectPlayerRoutine(player));
                 }
             }
         }
     }
 
-    // Bảo vệ Player tạm thời khỏi kẻ địch
+    // Bảo vệ Player sau khi chuyển cảnh
     System.Collections.IEnumerator ProtectPlayerRoutine(GameObject player)
     {
-        player.tag = "Untagged"; // Hide from Enemies
-        yield return new WaitForSeconds(1.0f); // Wait for fade + buffer
-        if (player != null) player.tag = "Player"; // Restore
+        player.tag = "Untagged";
+        yield return new WaitForSeconds(1.0f);
+        if (player != null) player.tag = "Player";
     }
 
-    // Trừ mạng và kiểm tra Game Over
+    // Xử lý mất mạng
     public bool LoseLife()
     {
         currentLives--;
@@ -157,20 +150,48 @@ public class GameManager : MonoBehaviour
         UpdateResourcesUI();
     }
 
-    // Thêm điểm số
+    // Thêm điểm
     public void AddScore(int amount)
     {
         currentScore += amount;
         UpdateResourcesUI();
     }
 
-    // Tăng số kẻ địch đã diệt
+    // Tăng số lượng kẻ địch bị tiêu diệt
     public void AddKill()
     {
         enemiesKilled++;
     }
 
-    // Đặt lại toàn bộ game để chơi lại
+    // Kiểm tra và lưu Top 5 điểm cao
+    public void CheckAndSaveHighScore()
+    {
+        int currentScore = this.currentScore;
+        const int MaxRank = 5;
+        
+        System.Collections.Generic.List<int> highScores = new System.Collections.Generic.List<int>();
+        for (int i = 1; i <= MaxRank; i++)
+        {
+            highScores.Add(PlayerPrefs.GetInt($"HighScore_{i}", 0));
+        }
+
+        highScores.Add(currentScore);
+        highScores.Sort((a, b) => b.CompareTo(a));
+
+        if (highScores.Count > MaxRank)
+        {
+            highScores.RemoveRange(MaxRank, highScores.Count - MaxRank);
+        }
+
+        for (int i = 0; i < highScores.Count; i++)
+        {
+            PlayerPrefs.SetInt($"HighScore_{i + 1}", highScores[i]);
+        }
+        
+        PlayerPrefs.Save();
+    }
+
+    // Reset lại toàn bộ dữ liệu game
     public void ResetGame()
     {
         currentMoney = 0;
@@ -192,7 +213,7 @@ public class GameManager : MonoBehaviour
         Destroy(gameObject);
     }
 
-    // Cập nhật hiển thị tài nguyên lên UI
+    // Cập nhật giao diện tài nguyên
     private void UpdateResourcesUI()
     {
         if (UIManager.Instance != null)

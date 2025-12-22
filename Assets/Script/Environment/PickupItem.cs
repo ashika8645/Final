@@ -16,9 +16,14 @@ public class PickupItem : MonoBehaviour, IInteractable
     public GameObject pickupEffect;
     public AudioClip pickupSound;
 
-    // Initialization: Ignore collision with player unless trigger
+    private float spawnTime;
+    public float delayPickupTime = 3f;
+
+    // Khởi tạo và thiết lập bỏ qua va chạm tạm thời
     void Start()
     {
+        spawnTime = Time.time;
+
         GameObject player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
         {
@@ -33,23 +38,25 @@ public class PickupItem : MonoBehaviour, IInteractable
         }
     }
 
-    // Auto-pickup logic
+    // Tự động thu thập nếu không cần tương tác thủ công
     private void OnTriggerEnter2D(Collider2D collision)
     {
         if (collision.CompareTag("Player"))
         {
+            if (Time.time < spawnTime + delayPickupTime) return;
             if (requiresInteraction || type == PickupType.Weapon) return;
             ApplyPickup(collision.gameObject);
         }
     }
 
-    // Manual interaction
+    // Tương tác thủ công để thu thập
     public void Interact(GameObject player)
     {
+        if (Time.time < spawnTime + delayPickupTime) return;
         ApplyPickup(player);
     }
 
-    // Prompt Text
+    // Hiển thị gợi ý tương tác
     public string GetInteractionPrompt()
     {
         switch (type)
@@ -62,7 +69,7 @@ public class PickupItem : MonoBehaviour, IInteractable
         }
     }
 
-    // Apply Effect
+    // Xử lý hiệu ứng khi thu thập vật phẩm
     void ApplyPickup(GameObject player)
     {
         bool collected = false;

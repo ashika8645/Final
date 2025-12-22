@@ -22,7 +22,7 @@ public class PlayerHealth : MonoBehaviour
     private PlayerMovement movementScript;
     private WeaponSwitcher weaponSwitcher;
 
-    // Khởi tạo máu và các component
+    // Khởi tạo trạng thái ban đầu
     void Start()
     {
         currentHealth = maxHealth;
@@ -33,7 +33,7 @@ public class PlayerHealth : MonoBehaviour
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
-    // Nhận sát thương và xử lý knockback
+    // Xử lý khi nhận sát thương
     public void TakeDamage(float damage, Vector2 hitPosition)
     {
         if (isInvulnerable || currentHealth <= 0) return;
@@ -46,7 +46,17 @@ public class PlayerHealth : MonoBehaviour
         else ApplyKnockback(hitPosition);
     }
 
-    // Hồi máu
+    // Xử lý chết ngay lập tức
+    public void InstantDeath()
+    {
+        if (currentHealth <= 0) return;
+
+        currentHealth = 0;
+        OnHealthChanged?.Invoke(currentHealth, maxHealth);
+        Die();
+    }
+
+    // Hồi máu cho nhân vật
     public void Heal(float amount)
     {
         currentHealth += amount;
@@ -54,7 +64,7 @@ public class PlayerHealth : MonoBehaviour
         OnHealthChanged?.Invoke(currentHealth, maxHealth);
     }
 
-    // Tính toán hướng knockback
+    // Áp dụng lực đẩy lùi khi trúng đòn
     void ApplyKnockback(Vector2 hitPosition)
     {
         if (movementScript != null)
@@ -65,7 +75,7 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    // Coroutine thực hiện lực đẩy lùi
+    // Coroutine thực hiện đẩy lùi
     IEnumerator KnockbackRoutine(Vector2 dir)
     {
         movementScript.canMove = false;
@@ -75,7 +85,7 @@ public class PlayerHealth : MonoBehaviour
         movementScript.canMove = true;
     }
 
-    // Thời gian bất tử sau khi trúng đòn
+    // Thời gian bất tử tạm thời
     IEnumerator ImmunityRoutine()
     {
         isInvulnerable = true;
@@ -83,7 +93,7 @@ public class PlayerHealth : MonoBehaviour
         isInvulnerable = false;
     }
 
-    // Xử lý khi Player chết
+    // Xử lý logic khi chết
     void Die()
     {
         if (anim != null) anim.SetTrigger("Die");
@@ -105,7 +115,7 @@ public class PlayerHealth : MonoBehaviour
         rb.simulated = false;
     }
 
-    // Sự kiện Animation gọi khi chết xong
+    // Sự kiện khi hoàn tất animation chết
     public void OnDeathAnimationFinished()
     {
         bool canRespawn = false;
@@ -116,33 +126,29 @@ public class PlayerHealth : MonoBehaviour
         StartCoroutine(DeathSequence(canRespawn));
     }
 
-    // Chuỗi xử lý Fade màn hình và hồi sinh/Game Over
+    // Quy trình xử lý sau khi chết
     IEnumerator DeathSequence(bool canRespawn)
     {
-        // 1. Fade Out
         bool fadeComplete = false;
         if (UIManager.Instance != null) UIManager.Instance.FadeOut(1.0f, () => fadeComplete = true);
         else fadeComplete = true;
         yield return new WaitUntil(() => fadeComplete);
 
-        // 2. Wait in Black
         yield return new WaitForSeconds(0.5f);
 
-        // 3. Show Lives UI
         if (UIManager.Instance != null && GameManager.Instance != null)
         {
             int lives = GameManager.Instance.currentLives;
-            UIManager.Instance.SetLivesText(lives + 1); // Show previous lives
+            UIManager.Instance.SetLivesText(lives + 1);
             UIManager.Instance.SetLivesHolderActive(true);
             yield return new WaitForSeconds(0.5f);
             
-            UIManager.Instance.SetLivesText(lives); // Show new lives
+            UIManager.Instance.SetLivesText(lives);
         }
         yield return new WaitForSeconds(2.0f);
 
         if (canRespawn)
         {
-            // 4. Reset & Respawn
             if (UIManager.Instance != null) UIManager.Instance.SetLivesHolderActive(false);
             yield return new WaitForSeconds(0.5f);
 
@@ -153,13 +159,11 @@ public class PlayerHealth : MonoBehaviour
         }
         else
         {
-            Debug.Log("[Game] GAME OVER");
-            // Load EndScene if Game Over
             SceneManager.LoadScene("EndScene");
         }
     }
 
-    // Di chuyển Player tới điểm hồi sinh gần nhất
+    // Dịch chuyển về điểm hồi sinh
     void RespawnTransformation()
     {
         GameObject[] points = GameObject.FindGameObjectsWithTag("Respawn");
@@ -176,7 +180,7 @@ public class PlayerHealth : MonoBehaviour
         }
     }
 
-    // Reset lại trạng thái Player
+    // Khôi phục trạng thái mặc định
     void ResetPlayerState()
     {
         currentHealth = maxHealth;

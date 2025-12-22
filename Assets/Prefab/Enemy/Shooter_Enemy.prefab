@@ -210,8 +210,11 @@ MonoBehaviour:
     m_Bits: 64
   checkDistance: 0.5
   anim: {fileID: 7143505803627459294}
-  lootPrefabs: []
-  dropChance: 5
+  lootPrefabs:
+  - {fileID: 8469984599250790608, guid: 34ad63e378efe9d4d92ca6de586f375d, type: 3}
+  dropChance: 10
+  dropAllLoot: 0
+  lootDropForce: 3
   bulletPrefab: {fileID: 854365175664202535, guid: 3ad771dd7727dea45931ff666cbbbe7a, type: 3}
   firePoint: {fileID: 2911757382426314639}
   bulletSpeed: 10

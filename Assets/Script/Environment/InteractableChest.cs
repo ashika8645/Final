@@ -9,15 +9,15 @@ public class InteractableChest : MonoBehaviour, IInteractable
     
     [Header("Rewards")]
     public int moneyReward = 0;
-    public List<GameObject> lootTable; // Danh sách vật phẩm có thể rớt
+    public List<GameObject> lootTable;
     public Transform spawnPoint;
-    public float flingForce = 5f; // Lực bắn vật phẩm ra
+    public float flingForce = 5f;
 
     [Header("Components")]
     public Animator anim;
     public AudioClip openSound;
 
-    // Logic tương tác
+    // Logic tương tác mở rương
     public void Interact(GameObject player)
     {
         if (isOpened) return;
@@ -31,7 +31,7 @@ public class InteractableChest : MonoBehaviour, IInteractable
         return isOpened ? "" : $"Press F to Open {chestName}";
     }
 
-    // Mở rương và nhận thưởng
+    // Thực hiện hành động mở rương
     void OpenChest()
     {
         isOpened = true;
@@ -47,23 +47,31 @@ public class InteractableChest : MonoBehaviour, IInteractable
         SpawnRandomLoot();
     }
 
-    // Rớt vật phẩm ngẫu nhiên
+    // Sinh vật phẩm ngẫu nhiên từ loot table
     void SpawnRandomLoot()
     {
         if (lootTable != null && lootTable.Count > 0)
         {
-            int index = Random.Range(0, lootTable.Count);
-            GameObject prefab = lootTable[index];
+            int maxDrops = Mathf.Min(lootTable.Count, 3);
+            int dropCount = Random.Range(1, maxDrops + 1);
 
-            if (prefab != null)
+            for (int i = 0; i < dropCount; i++)
             {
-                Vector3 pos = spawnPoint != null ? spawnPoint.position : transform.position;
-                GameObject droppedArgs = Instantiate(prefab, pos, Quaternion.identity);
+                int index = Random.Range(0, lootTable.Count);
+                GameObject prefab = lootTable[index];
 
-                if (droppedArgs.TryGetComponent(out Rigidbody2D rb))
+                if (prefab != null)
                 {
-                    Vector2 dir = new Vector2(Random.Range(-0.8f, 0.8f), Random.Range(1f, 1.5f)).normalized;
-                    rb.AddForce(dir * flingForce, ForceMode2D.Impulse);
+                    Vector3 pos = spawnPoint != null ? spawnPoint.position : transform.position;
+                    pos += new Vector3(Random.Range(-0.2f, 0.2f), Random.Range(0f, 0.2f), 0);
+
+                    GameObject droppedItem = Instantiate(prefab, pos, Quaternion.identity);
+
+                    if (droppedItem.TryGetComponent(out Rigidbody2D rb))
+                    {
+                        Vector2 dir = new Vector2(Random.Range(-0.8f, 0.8f), Random.Range(1f, 1.5f)).normalized;
+                        rb.AddForce(dir * flingForce, ForceMode2D.Impulse);
+                    }
                 }
             }
         }

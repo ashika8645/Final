@@ -9,6 +9,8 @@ TagManager:
   - Bullet
   - Boss
   - Weapon
+  - UICanvas
+  - CameraTarget
   layers:
   - Default
   - TransparentFX

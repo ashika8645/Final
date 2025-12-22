@@ -81,9 +81,9 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingLayerID: -959812641
+  m_SortingLayer: 1
+  m_SortingOrder: 20
   m_Sprite: {fileID: 5155163167032735316, guid: a1ea668b3a48e8247bad8642a1fc77ca, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -171,6 +171,7 @@ MonoBehaviour:
   weaponName: Rapid Blaster
   pickupEffect: {fileID: 0}
   pickupSound: {fileID: 0}
+  delayPickupTime: 1
 --- !u!50 &-8172516549200752711
 Rigidbody2D:
   serializedVersion: 5

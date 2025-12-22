@@ -145,8 +145,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DoorController
   isOpen: 0
-  sceneToLoad: 
-  spawnTagInNextScene: 
+  sceneToLoad: Map2
+  spawnTagInNextScene: Spawn_Level2_Entry
   requiresKey: 1
   cardCost: 1
   lockedMessage: Locked (Requires 1 Card)

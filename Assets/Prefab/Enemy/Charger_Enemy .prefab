@@ -157,8 +157,9 @@ MonoBehaviour:
     m_Bits: 64
   checkDistance: 0.5
   anim: {fileID: 3848193776778235466}
-  lootPrefabs: []
-  dropChance: 5
+  lootPrefabs:
+  - {fileID: 8469984599250790608, guid: 34ad63e378efe9d4d92ca6de586f375d, type: 3}
+  dropChance: 10
   dropAllLoot: 0
   lootDropForce: 3
   chargeSpeed: 15

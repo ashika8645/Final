@@ -81,9 +81,9 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingLayerID: -959812641
+  m_SortingLayer: 1
+  m_SortingOrder: 20
   m_Sprite: {fileID: 2037120817534264460, guid: 0a299cc7a0df369489d88329c584ae98, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -171,6 +171,7 @@ MonoBehaviour:
   weaponName: Laser Gun
   pickupEffect: {fileID: 0}
   pickupSound: {fileID: 0}
+  delayPickupTime: 1
 --- !u!50 &-2949604499522736589
 Rigidbody2D:
   serializedVersion: 5

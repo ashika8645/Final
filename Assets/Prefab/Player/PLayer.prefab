@@ -215,8 +215,8 @@ MonoBehaviour:
   runSpeed: 7
   jumpForce: 15
   maxStamina: 100
-  runCostPerSecond: 5
-  jumpCost: 10
+  runCostPerSecond: 4
+  jumpCost: 7
   staminaRegenRate: 30
   regenDelay: 1
   footstepRate: 0.5
@@ -330,8 +330,9 @@ MonoBehaviour:
   bombPrefab: {fileID: 4678006976387638099, guid: 80bc8bfc03a587c489fb66eea5a46217, type: 3}
   throwPoint: {fileID: 7603636266931110377}
   throwForce: 17
-  throwCooldown: 1
   rotationSpeed: 1
+  maxBombs: 3
+  bombCooldown: 7
 --- !u!114 &7360017371218645856
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -480,12 +481,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73b21f1327615dc418b79c183784c0b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GunController
-  fireType: 0
+  fireType: 3
   fireRate: 0.275
   shootForce: 25
   inaccuracy: 3.5
   zoomSpreadMultiplier: 0.5
-  burstCount: 3
+  burstCount: 5
   burstDelay: 0.05
   pelletCount: 3
   spreadAngle: 10
@@ -496,7 +497,7 @@ MonoBehaviour:
   weaponIcon: {fileID: 2037120817534264460, guid: 0a299cc7a0df369489d88329c584ae98, type: 3}
   pickupPrefab: {fileID: 6470583540506029751, guid: 1c4164a22fe1bf148ad4809e16cc2418, type: 3}
   bulletPrefabs:
-  - {fileID: 854365175664202535, guid: 3ad771dd7727dea45931ff666cbbbe7a, type: 3}
+  - {fileID: 8094862118509105744, guid: e93eed08b20ceb04dbba4a7558274e2a, type: 3}
   firePoint: {fileID: 4339046126313104021}
   slotIndex: -1
 --- !u!1 &3146684789111261061
@@ -792,7 +793,7 @@ GameObject:
   - component: {fileID: 8007839992999759138}
   m_Layer: 0
   m_Name: CameraTarget
-  m_TagString: Untagged
+  m_TagString: CameraTarget
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

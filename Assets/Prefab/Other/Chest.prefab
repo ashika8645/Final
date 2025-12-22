@@ -131,9 +131,7 @@ MonoBehaviour:
   isOpened: 0
   moneyReward: 50
   lootTable:
-  - {fileID: 6470583540506029751, guid: 1c4164a22fe1bf148ad4809e16cc2418, type: 3}
-  - {fileID: 1577131771277273078, guid: e48160f05dc30f849a242a3bcedf36bc, type: 3}
-  - {fileID: 2847223671573138516, guid: 224aa54d7f5c3ca40be02be6d247fd36, type: 3}
+  - {fileID: 2322313174080193556, guid: 7fddd08fe1943144fb61101d0daed2c5, type: 3}
   spawnPoint: {fileID: 8320760517415429433}
   flingForce: 5
   anim: {fileID: 7222570705498441177}

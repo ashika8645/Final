@@ -39,11 +39,10 @@ public class EnemyBase : MonoBehaviour
     protected bool isDead = false;
     protected bool isBusy = false;
 
-    
     protected float sqrDetectionRange;
     protected float sqrAttackRange;
 
-    // Khởi tạo chỉ số và tìm Player
+    // Khởi tạo trạng thái ban đầu
     protected virtual void Start()
     {
         TryGetComponent(out rb);
@@ -55,17 +54,32 @@ public class EnemyBase : MonoBehaviour
         sqrDetectionRange = detectionRange * detectionRange;
         sqrAttackRange = attackRange * attackRange;
 
-        GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
-        if (playerObj != null)
+        FindPlayer();
+    }
+
+    // Tìm kiếm Player trong Scene
+    void FindPlayer()
+    {
+        if (player == null)
         {
-            player = playerObj.transform;
+             GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+             if (playerObj != null) player = playerObj.transform;
         }
     }
 
-    // Xử lý Logic AI (State Machine)
+    // Cập nhật Logic AI
     protected virtual void Update()
     {
         if (isDead) return;
+
+        if (player == null)
+        {
+            if (Time.time > lastAttackTime + 1f) 
+            {
+                 if (Time.frameCount % 60 == 0) FindPlayer();
+            }
+            if (player == null) return;
+        }
 
         if (isBusy) return;
 
@@ -114,7 +128,7 @@ public class EnemyBase : MonoBehaviour
         UpdateAnimation();
     }
 
-    // Logic kẻ địch đi tuần tra
+    // Logic tuần tra
     protected virtual void PatrolLogic()
     {
         if (patrolTimer > 0)
@@ -137,7 +151,7 @@ public class EnemyBase : MonoBehaviour
         }
     }
 
-    // Logic kẻ địch đuổi theo Player
+    // Logic truy đuổi
     protected virtual void ChaseLogic()
     {
         if (Mathf.Abs(player.position.x - transform.position.x) > 0.2f)
@@ -158,7 +172,7 @@ public class EnemyBase : MonoBehaviour
         }
     }
 
-    // Kiểm tra và thực hiện tấn công
+    // Logic tấn công
     protected virtual void AttackLogic(float sqrDistanceToTarget)
     {
         rb.linearVelocity = Vector2.zero;
@@ -169,13 +183,13 @@ public class EnemyBase : MonoBehaviour
         }
     }
 
-    // Kích hoạt Trigger tấn công animation
+    // Thực hiện hành động tấn công
     public virtual void PerformAttack()
     {
         anim.SetTrigger("Attack");
     }
 
-    // Placeholder sự kiện Animation tấn công
+    // Sự kiện animation tấn công
     public virtual void AttackEvent()
     {
     }
@@ -196,7 +210,7 @@ public class EnemyBase : MonoBehaviour
 
     public event System.Action OnDeath;
 
-    // Gọi sự kiện OnDeath từ class con
+    // Kích hoạt sự kiện chết
     protected void InvokeOnDeath()
     {
         OnDeath?.Invoke();
@@ -208,7 +222,7 @@ public class EnemyBase : MonoBehaviour
     public bool dropAllLoot = false;
     public float lootDropForce = 3f;
 
-    // Xử lý khi kẻ địch chết (Loot, Score, Event)
+    // Xử lý khi kẻ địch chết
     protected virtual void Die()
     {
         if (isDead) return;
@@ -265,7 +279,7 @@ public class EnemyBase : MonoBehaviour
         Destroy(gameObject, 5f);
     }
 
-    // Tạo vật phẩm rơi ra
+    // Sinh vật phẩm khi chết
     protected void SpawnLootItem(GameObject prefab)
     {
         if (prefab == null) return;
@@ -280,7 +294,7 @@ public class EnemyBase : MonoBehaviour
     // Chuyển đổi trạng thái AI
     protected void SwitchState(EnemyState newState) => currentState = newState;
 
-    // Đảo chiều sprite
+    // Đảo chiều nhân vật
     protected void Flip()
     {
         isFacingRight = !isFacingRight;
@@ -293,7 +307,7 @@ public class EnemyBase : MonoBehaviour
         anim.SetBool("IsMoving", Mathf.Abs(rb.linearVelocity.x) > 0.1f);
     }
 
-    // Kiểm tra tầm nhìn tới Player
+    // Kiểm tra có nhìn thấy Player không
     protected bool CanSeePlayer()
     {
         if (player == null) return false;
@@ -305,7 +319,7 @@ public class EnemyBase : MonoBehaviour
         return hit.collider == null;
     }
 
-    // Vẽ Gizmos debug
+    // Vẽ Gizmos hỗ trợ debug
     protected virtual void OnDrawGizmosSelected()
     {
         Gizmos.color = Color.yellow;
