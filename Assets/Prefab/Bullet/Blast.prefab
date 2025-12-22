@@ -132,7 +132,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f6aaff8cbf9bcb4b82a769d98906c1d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BulletBehavior
-  type: 2
+  type: 1
   targetTag: Enemy
   damage: 45
   lifeTime: 3
